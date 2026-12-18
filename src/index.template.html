@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>尖塔遗物转盘 · 今晚抽到什么？</title>
+  <meta name="description" content="杀戮尖塔2 粉丝向遗物大转盘：31 件精选遗物、4 种风味、4 套专属登场特效。转一转，看看今晚的命运端上哪一道。">
+  <meta name="theme-color" content="#07110f">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://baisauce.github.io/relic-wheel/">
+  <meta property="og:title" content="尖塔遗物转盘 · 今晚抽到什么？">
+  <meta property="og:description" content="31 件精选遗物、4 种风味、4 套专属登场特效。转一转，收下今晚的开胃惊喜。">
+  <meta property="og:image" content="https://baisauce.github.io/relic-wheel/assets/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="尖塔遗物转盘 · 今晚抽到什么？">
+  <meta name="twitter:description" content="31 件精选遗物、4 种风味、4 套专属登场特效。转一转，收下今晚的开胃惊喜。">
+  <meta name="twitter:image" content="https://baisauce.github.io/relic-wheel/assets/og-cover.jpg">
+  <link rel="canonical" href="https://baisauce.github.io/relic-wheel/">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="遗物转盘">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <style>
+/*__STYLE__*/
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#spinBtn">跳到转动按钮</a>
+
+  <div class="bg-orn" aria-hidden="true">
+    <span class="bg-glow bg-glow--a"></span>
+    <span class="bg-glow bg-glow--b"></span>
+    <span class="bg-glow bg-glow--c"></span>
+    <span class="bg-arc bg-arc--a"></span>
+    <span class="bg-arc bg-arc--b"></span>
+    <span class="bg-arc bg-arc--c"></span>
+    <span class="bg-stars" id="bgStars"></span>
+  </div>
+
+  <div id="page">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="尖塔遗物转盘 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="20.5" stroke="currentColor" stroke-width="1.6" opacity=".9"/>
+            <circle cx="24" cy="24" r="15.5" stroke="currentColor" stroke-width="1" opacity=".35" stroke-dasharray="2.5 4.2"/>
+            <path d="M24 8.5v6M24 33.5v6M8.5 24h6M33.5 24h6M13 13l4.3 4.3M30.7 30.7L35 35M35 13l-4.3 4.3M17.3 30.7L13 35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".72"/>
+            <circle cx="24" cy="24" r="6.2" fill="currentColor"/>
+            <path d="M24 11.5l4.4 6.1H19.6L24 11.5Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>尖塔遗物转盘</strong>
+          <small>RELIC ROULETTE</small>
+        </span>
+      </a>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="soundBtn" aria-label="关闭音效与震动" aria-pressed="false"></button>
+        <button type="button" class="dex-btn" id="dexBtn" aria-haspopup="dialog" aria-controls="dex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>
+          </svg>
+          <span class="dex-btn-label">图鉴</span>
+          <span class="dex-count" id="dexCount">0/31</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" id="main">
+      <section class="hero" aria-labelledby="heroTitle">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>SLAY THE SPIRE 2 · FAN WHEEL</p>
+        <h1 class="hero-title" id="heroTitle">
+          <span class="title-small">今晚的</span>
+          <span class="title-big">遗物转盘</span>
+        </h1>
+        <p class="hero-desc">31 件你亲手挑选的遗物，4 种奇妙风味。<br>转动命运，看看今晚的开胃惊喜。</p>
+        <div class="taste-list" id="tasteList" aria-label="四种风味，点击查看对应图鉴"></div>
+        <div class="recent recent--desktop is-empty" id="recentDesktop" aria-label="最近抽到"></div>
+      </section>
+
+      <section class="play" aria-label="遗物转盘区">
+        <div class="wheel-stage" id="wheelStage">
+          <div class="wheel-aura" aria-hidden="true"></div>
+          <div class="wheel-floor" aria-hidden="true"></div>
+          <svg class="wheel-frame" id="frameSvg" viewBox="0 0 840 840" aria-hidden="true" focusable="false"></svg>
+          <div class="wheel-disc" id="wheelDisc">
+            <svg id="wheelSvg" viewBox="0 0 800 800" aria-hidden="true" focusable="false"></svg>
+          </div>
+          <div class="pointer" aria-hidden="true">
+            <svg viewBox="0 0 88 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ptGold" x1="14" y1="22" x2="74" y2="108" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#fff2cc"/><stop offset=".32" stop-color="#efbd66"/><stop offset=".7" stop-color="#b3762e"/><stop offset="1" stop-color="#7a4a1a"/>
+                </linearGradient>
+                <radialGradient id="ptGem" cx=".34" cy=".25" r=".9">
+                  <stop offset="0" stop-color="#ffe6cf"/><stop offset=".3" stop-color="#ff8250"/><stop offset=".72" stop-color="#d13a44"/><stop offset="1" stop-color="#7e1227"/>
+                </radialGradient>
+                <filter id="ptShadow" x="-40%" y="-20%" width="180%" height="170%">
+                  <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".55"/>
+                </filter>
+              </defs>
+              <g filter="url(#ptShadow)">
+                <circle cx="44" cy="16" r="12" fill="url(#ptGold)" stroke="#4c2a0b" stroke-width="2.2"/>
+                <circle cx="44" cy="16" r="4.2" fill="#2a1908"/>
+                <path d="M44 25 L76 43 L58 55 L52 106 Q44 119 36 106 L30 55 L12 43 Z" fill="url(#ptGold)" stroke="#4c2a0b" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M44 45 L57 52 L50 96 Q44 107 38 96 L31 52 Z" fill="url(#ptGem)" stroke="#641d1c" stroke-width="1.6"/>
+                <path d="M44 53 L48.5 62 L44 88 L39.5 62 Z" fill="rgba(255,255,255,.26)"/>
+                <path d="M44 31 L68 43.5 L59 49 L44 40.5 Z" fill="rgba(255,255,255,.36)"/>
+              </g>
+            </svg>
+          </div>
+          <button type="button" class="hub" id="hubBtn" aria-label="转动转盘">
+            <span class="hub-halo" aria-hidden="true"></span>
+            <span class="hub-ring" aria-hidden="true"></span>
+            <span class="hub-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4.5V8h-3.5"/><path d="M12 8.5v4l2.7 1.7"/>
+              </svg>
+            </span>
+            <span class="hub-label" id="hubLabel">转动</span>
+            <span class="hub-sub">SPIN</span>
+          </button>
+        </div>
+
+        <div class="ticker" aria-hidden="true">
+          <span class="ticker-dot" id="tickerDot"></span>
+          <span class="ticker-text" id="tickerText">命运在等你转动</span>
+        </div>
+
+        <button type="button" class="spin-btn" id="spinBtn">
+          <span class="spin-btn-label" id="spinLabel">开始转动</span>
+          <span class="spin-btn-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>
+            </svg>
+          </span>
+        </button>
+        <p class="spin-hint">点击转盘中心或下方按钮 · 31 件等概率</p>
+
+        <div class="legend" id="legend" aria-label="四种风味，点击查看对应图鉴"></div>
+        <div class="recent recent--mobile is-empty" id="recentMobile" aria-label="最近抽到"></div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <p>粉丝作品 · 非官方 · 遗物图标与效果原文来自
+        <a href="https://dood.gg/zh/%E6%9D%80%E6%88%AE%E5%B0%96%E5%A1%942/%E9%81%97%E7%89%A9/" target="_blank" rel="noopener noreferrer">dood.gg</a>
+        <span class="foot-extra"> · 仅供同好娱乐</span>
+      </p>
+    </footer>
+  </div>
+
+  <!-- 抽中遗物 / 图鉴浏览 全屏揭晓 -->
+  <div class="reveal" id="reveal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lootName" aria-describedby="lootDesc">
+    <div class="fx-bg" aria-hidden="true"></div>
+    <div class="fx-rays" aria-hidden="true"></div>
+    <canvas class="fx-canvas fx-canvas--back" id="fxCanvasBack" aria-hidden="true"></canvas>
+    <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+    <div class="fx-veil" aria-hidden="true"></div>
+    <div class="fx-orn fx-orn--tl" aria-hidden="true"></div>
+    <div class="fx-orn fx-orn--br" aria-hidden="true"></div>
+    <div class="fx-flash" id="fxFlash" aria-hidden="true"></div>
+
+    <div class="reveal-top">
+      <span class="reveal-mark"><i aria-hidden="true"></i><span id="revealKicker">RELIC ACQUIRED</span></span>
+      <button type="button" class="glass-btn" id="replayBtn" aria-label="重播登场特效与音效">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12a8 8 0 1 0 2.35-5.65"/><path d="M4 4.5V9h4.5"/><path d="M12 8.5v4l2.4 1.6"/>
+        </svg>
+        <span>重播特效</span>
+      </button>
+      <button type="button" class="glass-btn glass-btn--icon" id="revealClose" aria-label="关闭并返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="reveal-scroll" id="revealScroll">
+      <article class="loot" id="lootCard" tabindex="-1">
+        <div class="loot-head">
+          <span class="loot-badge" id="lootBadge">新收录</span>
+          <span class="loot-cat" id="lootCat"></span>
+        </div>
+
+        <div class="emblem" aria-hidden="true">
+          <span class="emblem-halo"></span>
+          <span class="emblem-rings"></span>
+          <img id="lootIcon" alt="" width="112" height="112" draggable="false">
+          <span class="emblem-spark emblem-spark--a"></span>
+          <span class="emblem-spark emblem-spark--b"></span>
+          <span class="emblem-spark emblem-spark--c"></span>
+          <span class="emblem-spark emblem-spark--d"></span>
+        </div>
+
+        <h2 class="loot-name" id="lootName"></h2>
+        <p class="loot-en" id="lootEn"></p>
+        <div class="loot-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+
+        <div class="loot-effect">
+          <span class="effect-label"><i aria-hidden="true"></i>遗物效果 · EFFECT</span>
+          <p id="lootDesc"></p>
+        </div>
+        <p class="loot-source">黄色描述框原文来自 <a id="lootSource" href="https://dood.gg/" target="_blank" rel="noopener noreferrer">dood.gg</a></p>
+
+        <div class="loot-actions">
+          <button type="button" class="btn btn--gold" id="lootPrimary">收下遗物</button>
+          <button type="button" class="btn btn--ghost" id="lootSecondary">再抽一次</button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 遗物图鉴 -->
+  <div class="dex" id="dex" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="dexTitle">
+    <div class="dex-sheet">
+      <div class="dex-head">
+        <div class="dex-title-wrap">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>RELICS · 31</p>
+          <h2 id="dexTitle">遗物图鉴</h2>
+          <p class="dex-sub" id="dexSub">已抽到 <b>0</b> / 31 件</p>
+        </div>
+        <button type="button" class="glass-btn glass-btn--icon" id="dexClose" aria-label="关闭图鉴">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="dex-filters" id="dexFilters" role="group" aria-label="按风味筛选"></div>
+      <div class="dex-progress" aria-hidden="true"><span id="dexProgressBar"></span></div>
+      <div class="dex-grid" id="dexGrid"></div>
+      <div class="dex-foot">
+        <p>点任意遗物，查看效果并重播登场特效。</p>
+        <button type="button" class="text-btn" id="resetBtn">重置图鉴</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript-note">这个转盘需要启用 JavaScript 才能转动。请在浏览器设置中允许 JavaScript 后刷新页面。</div>
+  </noscript>
+
+  <script type="application/json" id="relic-data">/*__DATA__*/</script>
+  <script>window.__RELIC_ICONS__ = /*__ICONS__*/;</script>
+  <script>
+/*__AUDIO__*/
+  </script>
+  <script>
+/*__EFFECTS__*/
+  </script>
+  <script>
+/*__APP__*/
+  </script>
+</body>
+</html>

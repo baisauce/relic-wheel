@@ -1,0 +1,37 @@
+{
+  "name": "relic-wheel",
+  "version": "1.0.0",
+  "description": "尖塔遗物转盘：31 件杀戮尖塔2 遗物的手机端抽奖大转盘，含 4 种风味专属登场特效与图鉴。",
+  "type": "module",
+  "main": "server.mjs",
+  "private": false,
+  "license": "MIT",
+  "author": "baisauce",
+  "homepage": "https://baisauce.github.io/relic-wheel/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baisauce/relic-wheel.git"
+  },
+  "bugs": {
+    "url": "https://github.com/baisauce/relic-wheel/issues"
+  },
+  "keywords": [
+    "relic-wheel",
+    "slay-the-spire-2",
+    "pwa",
+    "wheel",
+    "game"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node server.mjs",
+    "icons": "python scripts/make_icons.py",
+    "preview": "node scripts/make-preview.mjs",
+    "qa:functional": "node scripts/qa-functional.mjs",
+    "qa:interaction": "node scripts/qa-interaction.mjs",
+    "qa:layout": "node scripts/qa-layout.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
