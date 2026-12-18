@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>尖塔遗赠 · 今晚抽到什么？</title>
   <meta name="description" content="尖塔遗赠：杀戮尖塔2 粉丝向遗物大转盘，31 件精选遗物、4 种风味、4 套专属登场特效，以及可随时翻阅的遗物图鉴。转一转，看看今晚的命运端上哪一道。">
-  <meta name="theme-color" content="#07110f">
+  <meta name="theme-color" id="themeColorMeta" content="#07110f">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://baisauce.github.io/relic-wheel/">
@@ -27,6 +27,14 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('relic-wheel:v1') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'parchment' ? 'parchment' : 'gilded');
+      } catch (e) { /* 默认鎏金星夜 */ }
+    })();
+  </script>
   <style>
 /*__STYLE__*/
   </style>
@@ -43,6 +51,7 @@
     <span class="bg-arc bg-arc--c"></span>
     <span class="bg-stars" id="bgStars"></span>
   </div>
+  <canvas class="ambient-canvas" id="ambientCanvas" aria-hidden="true"></canvas>
 
   <div id="page">
     <header class="topbar">
@@ -62,7 +71,13 @@
         </span>
       </a>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="soundBtn" aria-label="关闭音效与震动" aria-pressed="false"></button>
+        <button type="button" class="mood-btn" id="moodBtn" aria-label="打开氛围与主题设置" aria-haspopup="dialog" aria-controls="mood">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M11 3.5l1.7 4.6 4.6 1.7-4.6 1.7L11 16.1 9.3 11.5 4.7 9.8l4.6-1.7L11 3.5Z"/>
+            <path d="M18.5 14.5l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2Z"/>
+          </svg>
+          <span class="mood-btn-label">氛围</span>
+        </button>
         <button type="button" class="dex-btn" id="dexBtn" aria-label="打开遗物图鉴" aria-haspopup="dialog" aria-controls="dex">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
             <rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/>
@@ -86,12 +101,30 @@
 
       <section class="play" aria-label="遗物转盘区">
         <div class="wheel-stage" id="wheelStage">
+          <div class="wheel-halo" aria-hidden="true"></div>
           <div class="wheel-aura" aria-hidden="true"></div>
           <div class="wheel-floor" aria-hidden="true"></div>
+          <svg class="wheel-orbit" id="wheelOrbit" viewBox="0 0 900 900" aria-hidden="true" focusable="false">
+            <g class="orbit-spin">
+              <circle cx="450" cy="450" r="438" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1 15" opacity=".62"/>
+              <circle cx="450" cy="450" r="424" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-dasharray="120 640" opacity=".45"/>
+              <g fill="currentColor">
+                <path d="M450 0l7 14-7 14-7-14z"/>
+                <path d="M0 -14 L7 0 L0 14 L-7 0Z" transform="translate(900 450)"/>
+                <path d="M0 -14 L7 0 L0 14 L-7 0Z" transform="translate(450 900)"/>
+                <path d="M0 -14 L7 0 L0 14 L-7 0Z" transform="translate(0 450)"/>
+              </g>
+            </g>
+            <g class="orbit-spin orbit-spin--rev">
+              <circle cx="450" cy="450" r="448" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="34 108" opacity=".4"/>
+              <circle cx="450" cy="450" r="454" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2 22" opacity=".45"/>
+            </g>
+          </svg>
           <svg class="wheel-frame" id="frameSvg" viewBox="0 0 840 840" aria-hidden="true" focusable="false"></svg>
           <div class="wheel-disc" id="wheelDisc">
             <svg id="wheelSvg" viewBox="0 0 800 800" aria-hidden="true" focusable="false"></svg>
           </div>
+          <div class="wheel-gloss" aria-hidden="true"></div>
           <div class="pointer" aria-hidden="true">
             <svg viewBox="0 0 88 122" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -165,6 +198,7 @@
     <div class="fx-orn fx-orn--tl" aria-hidden="true"></div>
     <div class="fx-orn fx-orn--br" aria-hidden="true"></div>
     <div class="fx-flash" id="fxFlash" aria-hidden="true"></div>
+    <div class="fx-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
     <div class="reveal-top">
       <span class="reveal-mark"><i aria-hidden="true"></i><span id="revealKicker">RELIC FOUND</span></span>
@@ -181,6 +215,7 @@
 
     <div class="reveal-scroll" id="revealScroll">
       <article class="loot" id="lootCard" tabindex="-1">
+        <span class="loot-shine" aria-hidden="true"></span>
         <div class="loot-head">
           <span class="loot-badge" id="lootBadge">命运揭晓</span>
           <span class="loot-cat" id="lootCat"></span>
@@ -235,7 +270,60 @@
     </div>
   </div>
 
+  <!-- 氛围与主题设置 -->
+  <div class="mood" id="mood" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="moodTitle">
+    <div class="mood-sheet">
+      <div class="mood-head">
+        <div class="mood-title-wrap">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>ATMOSPHERE</p>
+          <h2 id="moodTitle">氛围与主题</h2>
+          <p class="mood-sub">换一种气质，让今晚的转盘更合心意。</p>
+        </div>
+        <button type="button" class="mood-close glass-btn glass-btn--icon" id="moodClose" aria-label="关闭氛围设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="mood-body">
+        <section class="mood-section" aria-labelledby="themeLabel">
+          <div class="mood-section-head"><h3 id="themeLabel">主题</h3><span>立即生效 · 自动记住</span></div>
+          <div class="theme-grid" id="themeGrid" role="radiogroup" aria-labelledby="themeLabel">
+            <button type="button" class="theme-card" data-theme="gilded" role="radio" aria-checked="true">
+              <span class="theme-preview theme-preview--gilded" aria-hidden="true"><i></i><b></b></span>
+              <span class="theme-copy"><strong>鎏金星夜</strong><small>墨绿夜幕 · 金箔星盘</small></span>
+              <span class="theme-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </button>
+            <button type="button" class="theme-card" data-theme="parchment" role="radio" aria-checked="false">
+              <span class="theme-preview theme-preview--parchment" aria-hidden="true"><i></i><b></b></span>
+              <span class="theme-copy"><strong>羊皮纸</strong><small>晨光象牙 · 古铜墨韵</small></span>
+              <span class="theme-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="mood-section" aria-labelledby="soundLabel">
+          <div class="mood-section-head"><h3 id="soundLabel">声音</h3><span>首次点击后开始发声</span></div>
+          <div class="mood-row">
+            <div class="mood-row-copy"><strong>音效与震动</strong><small>转盘风声、停格与四套登场旋律</small></div>
+            <button type="button" class="switch" id="sfxSwitch" role="switch" aria-checked="true" aria-label="音效与震动"><span></span></button>
+          </div>
+          <div class="mood-row">
+            <div class="mood-row-copy"><strong>氛围配乐</strong><small>原创合成 · 空灵拨弦与和声，循环播放</small></div>
+            <button type="button" class="switch" id="musicSwitch" role="switch" aria-checked="false" aria-label="氛围配乐"><span></span></button>
+          </div>
+          <div class="volume-row">
+            <label for="volumeRange">音量</label>
+            <input type="range" id="volumeRange" min="0" max="100" step="1" value="65" aria-label="音量">
+            <output id="volumeOut" for="volumeRange">65%</output>
+          </div>
+        </section>
+
+        <p class="mood-tip"><i aria-hidden="true"></i>推荐戴上耳机：每一次落格，都有声音。</p>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="theme-flash" id="themeFlash" aria-hidden="true"></div>
 
   <noscript>
     <div class="noscript-note">这个转盘需要启用 JavaScript 才能转动。请在浏览器设置中允许 JavaScript 后刷新页面。</div>
@@ -245,6 +333,9 @@
   <script>window.__RELIC_ICONS__ = /*__ICONS__*/;</script>
   <script>
 /*__AUDIO__*/
+  </script>
+  <script>
+/*__AMBIENT__*/
   </script>
   <script>
 /*__EFFECTS__*/

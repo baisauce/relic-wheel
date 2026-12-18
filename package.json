@@ -1,7 +1,7 @@
 {
   "name": "relic-wheel",
-  "version": "1.0.1",
-  "description": "尖塔遗赠：杀戮尖塔2 粉丝向手机端遗物大转盘，31 件精选遗物、4 种风味专属登场特效与可随时翻阅的遗物图鉴。",
+  "version": "1.1.0",
+  "description": "尖塔遗赠：杀戮尖塔2 粉丝向手机端遗物大转盘，31 件精选遗物、4 种风味专属登场特效、可随时翻阅的遗物图鉴，以及双主题、星尘氛围与原创合成配乐。",
   "type": "module",
   "main": "server.mjs",
   "private": false,
@@ -19,6 +19,8 @@
     "relic-wheel",
     "slay-the-spire-2",
     "pwa",
+    "theme",
+    "web-audio",
     "wheel",
     "game"
   ],

@@ -13,7 +13,8 @@ function check(cond, msg, extra) {
 }
 
 const BANNED_WORDS = '已抽到|未抽到|最近抽到|重置图鉴|已收入图鉴|新收录|已收录';
-const STATE_KEYS = ['spinning', 'rotation', 'pointer', 'revealOpen', 'dexOpen', 'current', 'origin', 'soundOn', 'reduced'];
+const STATE_KEYS = ['spinning', 'rotation', 'pointer', 'revealOpen', 'dexOpen', 'moodOpen', 'current', 'origin', 'soundOn', 'musicOn', 'volume', 'theme', 'reduced'];
+const PREF_KEYS = ['v', 'soundOn', 'musicOn', 'volume', 'theme'];
 const OLD_UI_PROBE = `(() => ({
   bannedCopy: new RegExp(${JSON.stringify(BANNED_WORDS)}).test(document.body.textContent),
   recentEls: document.querySelectorAll('[id*="recent"], [class*="recent"]').length,
@@ -41,7 +42,11 @@ function storeClean(s) {
   if (!s || s.parseError) return false;
   if (s.raw === null) return true;
   if (!s.val || typeof s.val !== 'object') return false;
-  return s.val.v === 2 && Object.keys(s.val).every((k) => k === 'v' || k === 'soundOn');
+  return s.val.v === 3 &&
+    Object.keys(s.val).slice().sort().join(',') === PREF_KEYS.slice().sort().join(',') &&
+    typeof s.val.soundOn === 'boolean' && typeof s.val.musicOn === 'boolean' &&
+    typeof s.val.volume === 'number' && s.val.volume >= 0 && s.val.volume <= 1 &&
+    (s.val.theme === 'gilded' || s.val.theme === 'parchment');
 }
 
 const browser = await launchEdge({ port: 9340 });
@@ -188,8 +193,66 @@ try {
   await cdp.eval(`window.relicWheel.closeReveal('close')`);
   await sleep(250);
 
+  // 6) 氛围面板 with real touch: open, switch theme, toggle SFX/music, drag volume, close.
+  await tap('#moodBtn');
+  await sleep(520);
+  const moodOpen = await cdp.eval(`(() => {
+    const s = window.relicWheel.getState();
+    const m = document.getElementById('mood');
+    return { s, hidden: m.getAttribute('aria-hidden'), pageInert: document.getElementById('page').inert, moodInert: m.inert, active: document.activeElement && document.activeElement.id, attr: document.documentElement.getAttribute('data-theme'), switches: [document.getElementById('sfxSwitch').getAttribute('aria-checked'), document.getElementById('musicSwitch').getAttribute('aria-checked')] };
+  })()`);
+  check(moodOpen.s.moodOpen && moodOpen.hidden === 'false' && moodOpen.pageInert === true && moodOpen.moodInert === false && moodOpen.active === 'moodClose' && moodOpen.attr === 'gilded' && moodOpen.switches[0] === 'true' && moodOpen.switches[1] === 'false', 'tapping 氛围 opens the settings sheet with focus on close and default gilded / SFX-on / music-off', moodOpen);
+  await cdp.screenshot(path.join(root, 'preview', '_raw', 'qa-mood-open.png'));
+
+  await tap('.theme-card[data-theme="parchment"]');
+  await sleep(720);
+  const themed = await cdp.eval(`({ s: window.relicWheel.getState(), attr: document.documentElement.getAttribute('data-theme'), meta: document.getElementById('themeColorMeta').content, bodyBg: getComputedStyle(document.body).backgroundColor, store: ${STORE_PROBE}, checked: document.querySelector('.theme-card[aria-checked="true"]').getAttribute('data-theme') })`);
+  check(themed.s.theme === 'parchment' && themed.attr === 'parchment' && themed.meta === '#efe3c9' && themed.bodyBg === 'rgb(239, 227, 201)' && themed.checked === 'parchment' && themed.store.val && themed.store.val.theme === 'parchment' && storeClean(themed.store), 'tapping 羊皮纸 recolours the page and persists theme:parchment', themed);
+  await cdp.screenshot(path.join(root, 'preview', '_raw', 'qa-mood-parchment.png'));
+
+  await tap('#musicSwitch');
+  await sleep(340);
+  const musicOn = await cdp.eval(`({ s: window.relicWheel.getState(), music: document.getElementById('musicSwitch').getAttribute('aria-checked'), sfx: document.getElementById('sfxSwitch').getAttribute('aria-checked'), toast: document.getElementById('toast').textContent, store: ${STORE_PROBE} })`);
+  check(musicOn.s.musicOn === true && musicOn.music === 'true' && musicOn.sfx === 'true' && musicOn.toast.includes('原创合成') && musicOn.store.val && musicOn.store.val.musicOn === true && storeClean(musicOn.store), 'tapping 氛围配乐 starts the original synthetic BGM, keeps SFX on and persists musicOn:true', musicOn);
+
+  await tap('#sfxSwitch');
+  await sleep(220);
+  const sfxOff = await cdp.eval(`({ s: window.relicWheel.getState(), sfx: document.getElementById('sfxSwitch').getAttribute('aria-checked'), music: document.getElementById('musicSwitch').getAttribute('aria-checked'), store: ${STORE_PROBE} })`);
+  check(sfxOff.s.soundOn === false && sfxOff.s.musicOn === true && sfxOff.sfx === 'false' && sfxOff.music === 'true' && sfxOff.store.val.soundOn === false && sfxOff.store.val.musicOn === true, 'tapping 音效与震动 turns SFX off without stopping the BGM', sfxOff);
+  await tap('#sfxSwitch');
+  await sleep(220);
+
+  const range = await cdp.eval(`(() => { const r = document.getElementById('volumeRange').getBoundingClientRect(); return { left: r.left, width: r.width, y: r.top + r.height / 2, fromX: r.left + r.width * 0.65, toX: r.left + r.width * 0.3 }; })()`);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: range.fromX, y: range.y, radiusX: 10, radiusY: 10, force: 1, id: 1 }] });
+  for (let i = 1; i <= 8; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: range.fromX + (range.toX - range.fromX) * i / 8, y: range.y, id: 1 }] });
+    await sleep(24);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(280);
+  const vol = await cdp.eval(`({ s: window.relicWheel.getState(), val: document.getElementById('volumeRange').value, out: document.getElementById('volumeOut').textContent, store: ${STORE_PROBE} })`);
+  const dragged = Math.abs(vol.s.volume - Number(vol.val) / 100) < 0.011 && vol.out === vol.val + '%' && vol.store.val && Math.abs(vol.store.val.volume - vol.s.volume) < 0.0001;
+  check(vol.s.volume > 0.18 && vol.s.volume < 0.45 && dragged && storeClean(vol.store), 'touch-dragging the volume slider changes volume, percentage readout and persisted volume', { range, vol });
+
+  await tap('#musicSwitch');
+  await sleep(250);
+  await tap('#moodClose');
+  await sleep(480);
+  const moodClosed = await cdp.eval(`({ s: window.relicWheel.getState(), hidden: document.getElementById('mood').getAttribute('aria-hidden'), active: document.activeElement && document.activeElement.id, pageInert: document.getElementById('page').inert, store: ${STORE_PROBE} })`);
+  check(!moodClosed.s.moodOpen && moodClosed.hidden === 'true' && moodClosed.active === 'moodBtn' && moodClosed.pageInert === false && storeClean(moodClosed.store) && moodClosed.store.val && moodClosed.store.val.theme === 'parchment' && moodClosed.store.val.soundOn === true && moodClosed.store.val.musicOn === false && Math.abs(moodClosed.store.val.volume - vol.s.volume) < 0.0001, 'tapping the 氛围 X closes it, restores focus and persists the full v3 prefs object', moodClosed);
+
+  // Switch back to gilded with touch so the final state is the default visual theme.
+  await tap('#moodBtn');
+  await sleep(420);
+  await tap('.theme-card[data-theme="gilded"]');
+  await sleep(360);
+  await tap('#moodClose');
+  await sleep(360);
+  const backGilded = await cdp.eval(`({ s: window.relicWheel.getState(), attr: document.documentElement.getAttribute('data-theme'), store: ${STORE_PROBE}, pageInert: document.getElementById('page').inert })`);
+  check(backGilded.s.theme === 'gilded' && backGilded.attr === 'gilded' && backGilded.pageInert === false && storeClean(backGilded.store) && backGilded.store.val.theme === 'gilded', 'tapping 鎏金星夜 switches back to the default theme', backGilded);
+
   const final = await cdp.eval(`(() => { const s = window.relicWheel.getState(); return { s, keys: Object.keys(s), resetAll: typeof window.relicWheel.resetAll, oldUi: ${OLD_UI_PROBE}, store: ${STORE_PROBE}, revealOpen: s.revealOpen, dexOpen: s.dexOpen }; })()`);
-  check(final.keys.slice().sort().join(',') === STATE_KEYS.slice().sort().join(',') && !('collected' in final.s) && !('history' in final.s) && final.resetAll === 'undefined' && final.oldUi.recentEls === 0 && final.oldUi.oldIds === 0 && final.oldUi.stateEls === 0 && !final.oldUi.bannedCopy && storeClean(final.store) && !final.revealOpen && !final.dexOpen, 'final state: stat-free API, clean storage and no old collection UI / copy', final);
+  check(final.keys.slice().sort().join(',') === STATE_KEYS.slice().sort().join(',') && !('collected' in final.s) && !('history' in final.s) && final.resetAll === 'undefined' && final.oldUi.recentEls === 0 && final.oldUi.oldIds === 0 && final.oldUi.stateEls === 0 && !final.oldUi.bannedCopy && storeClean(final.store) && !final.revealOpen && !final.dexOpen && !final.s.moodOpen, 'final state: stat-free API, full v3 prefs storage and no old collection UI / copy', final);
   check(cdp.exceptions.length === 0, 'no uncaught page exceptions during touch interactions', cdp.exceptions.slice(0, 5));
   check(cdp.logs.filter((x) => x.level === 'error').length === 0, 'no browser log errors during touch interactions', cdp.logs.filter((x) => x.level === 'error').slice(0, 5));
 } finally {

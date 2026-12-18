@@ -21,6 +21,7 @@ const parts = {
   '/*__DATA__*/': JSON.stringify(data),
   '/*__ICONS__*/': JSON.stringify(icons),
   '/*__AUDIO__*/': read('src/audio.js'),
+  '/*__AMBIENT__*/': read('src/ambient.js'),
   '/*__EFFECTS__*/': read('src/effects.js'),
   '/*__APP__*/': read('src/app.js')
 };
@@ -28,7 +29,7 @@ for (const [token, value] of Object.entries(parts)) {
   if (!html.includes(token)) throw new Error('Template token missing: ' + token);
   html = html.replace(token, () => value);
 }
-for (const name of ['audio.js', 'effects.js', 'app.js']) {
+for (const name of ['audio.js', 'ambient.js', 'effects.js', 'app.js']) {
   if (read('src/' + name).includes('</script')) throw new Error(name + ' contains a closing script tag');
 }
 if (html.includes('/*__')) throw new Error('Unreplaced template token remains');

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>尖塔遗赠 · 今晚抽到什么？</title>
   <meta name="description" content="尖塔遗赠：杀戮尖塔2 粉丝向遗物大转盘，31 件精选遗物、4 种风味、4 套专属登场特效，以及可随时翻阅的遗物图鉴。转一转，看看今晚的命运端上哪一道。">
-  <meta name="theme-color" content="#07110f">
+  <meta name="theme-color" id="themeColorMeta" content="#07110f">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://baisauce.github.io/relic-wheel/">
@@ -27,6 +27,14 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('relic-wheel:v1') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'parchment' ? 'parchment' : 'gilded');
+      } catch (e) { /* 默认鎏金星夜 */ }
+    })();
+  </script>
   <style>
 :root {
   --ink: #06100e;
@@ -472,6 +480,202 @@ img { max-width: 100%; }
 }
 .toast.is-show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 
+/* ---------- v1.1.0 主题与氛围升级 ---------- */
+.ambient-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.theme-flash {
+  position: fixed; inset: 0; z-index: 400; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 244, 214, 0.95) 0%, rgba(255, 224, 160, 0.45) 34%, transparent 70%);
+}
+.theme-flash.is-pulsing { animation: themeFlash 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+.mood-btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px 0 11px; border-radius: 999px;
+  border: 1px solid rgba(137, 224, 196, 0.32);
+  background: linear-gradient(180deg, rgba(112, 208, 178, 0.14), rgba(86, 160, 138, 0.045));
+  color: var(--cream); cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.mood-btn svg { width: 18px; height: 18px; color: #c6f6e4; flex: none; }
+.mood-btn-label { font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
+.mood-btn:hover { border-color: rgba(157, 236, 208, 0.62); background: linear-gradient(180deg, rgba(112, 208, 178, 0.24), rgba(86, 160, 138, 0.08)); }
+.mood-btn:active { transform: scale(0.97); }
+
+.bg-glow--a { animation: driftA 26s ease-in-out infinite alternate; }
+.bg-glow--b { animation: driftB 31s ease-in-out infinite alternate; }
+.bg-glow--c { animation: driftC 37s ease-in-out infinite alternate; }
+.title-big { background-size: 220% auto; animation: titleSheen 10s ease-in-out infinite alternate; }
+
+.wheel-halo {
+  position: absolute; inset: -22%; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 223, 155, 0.28) 0%, rgba(233, 180, 92, 0.12) 34%, rgba(155, 225, 93, 0.05) 52%, transparent 70%);
+  filter: blur(8px); animation: wheelBreathe 7s ease-in-out infinite alternate; will-change: transform, opacity;
+}
+.wheel-orbit {
+  position: absolute; inset: -6.2%; width: 112.4%; height: 112.4%; z-index: 1; pointer-events: none; overflow: visible;
+  color: var(--gold); opacity: 0.86; filter: drop-shadow(0 0 7px rgba(233, 180, 92, 0.28));
+}
+.orbit-spin { transform-box: fill-box; transform-origin: center; animation: orbitSpin 64s linear infinite; will-change: transform; }
+.orbit-spin--rev { animation-duration: 96s; animation-direction: reverse; }
+.wheel-gloss {
+  position: absolute; inset: 2%; border-radius: 50%; z-index: 4; pointer-events: none; opacity: 0.76; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 52% 38% at 30% 18%, rgba(255, 255, 255, 0.24), transparent 62%),
+    linear-gradient(128deg, rgba(255, 255, 255, 0.10) 0%, transparent 30%, transparent 68%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+.fx-brackets { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.fx-brackets i {
+  position: absolute; width: clamp(34px, 7vw, 64px); height: clamp(34px, 7vw, 64px);
+  border: 1.5px solid rgba(var(--cat-rgb), 0.5); opacity: 0.82; filter: drop-shadow(0 0 8px rgba(var(--cat-rgb), 0.25));
+}
+.fx-brackets i::after {
+  content: ""; position: absolute; width: 8px; height: 8px; background: var(--cat-glow); transform: rotate(45deg);
+  box-shadow: 0 0 10px var(--cat-glow); opacity: 0.9;
+}
+.fx-brackets i:nth-child(1) { top: clamp(16px, 3vh, 30px); left: clamp(14px, 3vw, 32px); border-right: 0; border-bottom: 0; border-radius: 16px 0 0 0; }
+.fx-brackets i:nth-child(1)::after { top: -3px; left: -3px; }
+.fx-brackets i:nth-child(2) { top: clamp(16px, 3vh, 30px); right: clamp(14px, 3vw, 32px); border-left: 0; border-bottom: 0; border-radius: 0 16px 0 0; }
+.fx-brackets i:nth-child(2)::after { top: -3px; right: -3px; }
+.fx-brackets i:nth-child(3) { bottom: clamp(16px, 3vh, 30px); left: clamp(14px, 3vw, 32px); border-right: 0; border-top: 0; border-radius: 0 0 0 16px; }
+.fx-brackets i:nth-child(3)::after { bottom: -3px; left: -3px; }
+.fx-brackets i:nth-child(4) { bottom: clamp(16px, 3vh, 30px); right: clamp(14px, 3vw, 32px); border-left: 0; border-top: 0; border-radius: 0 0 16px 0; }
+.fx-brackets i:nth-child(4)::after { bottom: -3px; right: -3px; }
+.loot > .loot-shine {
+  position: absolute; top: -30%; bottom: -30%; left: 0; width: 42%; z-index: 5; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 248, 224, 0.08) 28%, rgba(255, 250, 232, 0.36) 48%, rgba(255, 248, 224, 0.08) 68%, transparent 100%);
+  transform: translateX(-180%) rotate(8deg); filter: blur(1px); mix-blend-mode: screen;
+}
+.reveal.is-open .loot .loot-shine { animation: lootShine 1.65s cubic-bezier(0.22, 0.7, 0.2, 1) 0.48s both; }
+.loot.is-entering .loot-shine { animation: lootShine 1.2s cubic-bezier(0.22, 0.7, 0.2, 1) 0.04s both; }
+.reveal.is-open .loot::before { animation: innerGlow 4.6s ease-in-out infinite alternate; }
+.emblem::after {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none; opacity: 0.85; animation: ringSpin 9s linear infinite;
+  background: conic-gradient(from 0deg, transparent 0deg 46deg, rgba(255, 246, 222, 0.72) 66deg, transparent 92deg, transparent 236deg, rgba(var(--cat-rgb), 0.68) 280deg, transparent 318deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+
+/* 氛围与主题设置面板 */
+.mood {
+  position: fixed; inset: 0; z-index: 95; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(3, 8, 7, 0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.32s ease, visibility 0s linear 0.32s;
+}
+.mood.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.32s ease, visibility 0s linear 0s; }
+.mood-sheet {
+  position: relative; width: min(100%, 560px); max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(180deg, #122820 0%, #0b1a16 44%, #07110f 100%);
+  border: 1px solid rgba(233, 180, 92, 0.26); border-bottom: none; border-radius: 26px 26px 0 0;
+  box-shadow: 0 -24px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translateY(36px); transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mood-sheet::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.mood.is-open .mood-sheet { transform: none; }
+.mood-head { position: relative; z-index: 1; flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 8px; }
+.mood-title-wrap .eyebrow { justify-content: flex-start; font-size: 0.56rem; margin-bottom: 5px; }
+.mood-title-wrap h2 { margin: 0; font-family: var(--font-display); font-size: 1.62rem; font-weight: 900; letter-spacing: 0.06em; color: #fff3dc; }
+.mood-sub { margin: 6px 0 0; font-size: 0.76rem; color: var(--muted); }
+.mood-body {
+  position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 8px 20px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.mood-section { padding: 13px 13px 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(244, 233, 210, 0.09); }
+.mood-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+.mood-section-head h3 { margin: 0; font-family: var(--font-display); font-size: 1rem; font-weight: 800; letter-spacing: 0.08em; color: #fff3dd; }
+.mood-section-head span { font-size: 0.64rem; color: rgba(244, 233, 210, 0.42); letter-spacing: 0.03em; text-align: right; }
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.theme-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 8px 8px 11px;
+  text-align: left; border-radius: 15px; border: 1px solid rgba(244, 233, 210, 0.12); background: rgba(255, 255, 255, 0.028);
+  color: var(--cream); cursor: pointer; overflow: hidden; transition: transform 0.18s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.theme-card:hover { transform: translateY(-2px); border-color: rgba(233, 180, 92, 0.45); }
+.theme-card[aria-checked="true"] {
+  border-color: rgba(233, 180, 92, 0.8); background: rgba(233, 180, 92, 0.06);
+  box-shadow: 0 0 0 1px rgba(233, 180, 92, 0.28), 0 10px 28px rgba(0, 0, 0, 0.28), 0 0 28px rgba(233, 180, 92, 0.10);
+}
+.theme-preview { position: relative; display: block; width: 100%; height: 74px; border-radius: 11px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); }
+.theme-preview--gilded { background: radial-gradient(circle at 50% 45%, #29624f 0%, #0f2c24 38%, #071310 80%); }
+.theme-preview--gilded::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+  background: conic-gradient(from 0deg, #e9b45c 0 25%, #1f4a3b 0 50%, #e9b45c 0 75%, #4b2b62 0);
+  border: 3px solid #f3ce89; box-shadow: 0 0 22px rgba(233, 180, 92, 0.45), inset 0 0 0 12px #0e1f1a;
+}
+.theme-preview--gilded::after { content: ""; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: #f6d694; box-shadow: 0 0 12px rgba(255, 220, 160, 0.9); }
+.theme-preview--gilded i {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 20% 18%, rgba(255, 240, 190, 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 82% 28%, rgba(255, 240, 190, 0.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 68% 80%, rgba(190, 255, 200, 0.55) 0 1px, transparent 2px),
+    linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.35));
+}
+.theme-preview--parchment { background: radial-gradient(circle at 50% 45%, #fff6e2 0%, #ecd9b6 55%, #d8bd92 100%); }
+.theme-preview--parchment::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
+  background: conic-gradient(from 0deg, #b27424 0 25%, #2d6a55 0 50%, #b27424 0 75%, #6e3d86 0);
+  border: 3px solid #9c6a25; box-shadow: 0 8px 18px rgba(80, 45, 10, 0.3), inset 0 0 0 12px #f6ead2;
+}
+.theme-preview--parchment::after { content: ""; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: #8d5a17; box-shadow: 0 0 10px rgba(141, 90, 23, 0.3); }
+.theme-preview--parchment i {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 22% 22%, rgba(150, 95, 20, 0.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 80% 26%, rgba(150, 95, 20, 0.45) 0 1px, transparent 2px),
+    radial-gradient(circle at 66% 82%, rgba(150, 95, 20, 0.4) 0 1px, transparent 2px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 45%);
+}
+.theme-preview b { display: none; }
+.theme-tick {
+  position: absolute; top: 12px; right: 12px; z-index: 3; width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(180deg, #fff0c8, #e9b45c); color: #24170a; display: grid; place-items: center;
+  opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.25s cubic-bezier(0.2, 1.4, 0.3, 1.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.theme-tick svg { width: 13px; height: 13px; }
+.theme-card[aria-checked="true"] .theme-tick { opacity: 1; transform: scale(1); }
+.theme-copy { display: flex; flex-direction: column; gap: 3px; padding: 0 3px; min-width: 0; }
+.theme-copy strong { font-family: var(--font-display); font-size: 0.95rem; font-weight: 800; letter-spacing: 0.06em; color: #fff3dd; }
+.theme-copy small { font-size: 0.67rem; line-height: 1.5; color: rgba(244, 233, 210, 0.52); }
+.mood-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; }
+.mood-row + .mood-row { border-top: 1px solid rgba(244, 233, 210, 0.07); }
+.mood-row-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mood-row-copy strong { font-size: 0.88rem; font-weight: 700; color: #fff3dd; letter-spacing: 0.03em; }
+.mood-row-copy small { font-size: 0.68rem; line-height: 1.5; color: rgba(244, 233, 210, 0.48); }
+.switch {
+  position: relative; flex: none; width: 52px; height: 30px; border-radius: 999px; border: 1px solid rgba(244, 233, 210, 0.18);
+  background: rgba(0, 0, 0, 0.28); cursor: pointer; padding: 0; transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+  -webkit-appearance: none; appearance: none;
+}
+.switch span { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, #fff7e4, #d7c6a3); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); transition: transform 0.26s cubic-bezier(0.2, 1.2, 0.3, 1.2), background 0.25s; }
+.switch[aria-checked="true"] { background: linear-gradient(180deg, #e9b45c, #c88f3c); border-color: rgba(255, 230, 180, 0.65); box-shadow: 0 0 16px rgba(233, 180, 92, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.switch[aria-checked="true"] span { transform: translateX(22px); background: linear-gradient(180deg, #fffaf0, #fff0cc); }
+.switch:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+.volume-row { display: flex; align-items: center; gap: 12px; padding-top: 13px; margin-top: 4px; border-top: 1px solid rgba(244, 233, 210, 0.07); }
+.volume-row label { font-size: 0.82rem; font-weight: 700; color: #fff3dd; flex: none; letter-spacing: 0.05em; }
+.volume-row input[type="range"] {
+  -webkit-appearance: none; appearance: none; flex: 1; height: 22px; background: transparent; cursor: pointer; min-width: 0; margin: 0;
+}
+.volume-row input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg, #e9b45c 0%, #f3cf89 var(--vol, 65%), rgba(255, 255, 255, 0.14) var(--vol, 65%));
+}
+.volume-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8e6, #e9b45c 65%, #a56e29); border: 2px solid #3a240c;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), 0 0 12px rgba(233, 180, 92, 0.35);
+}
+.volume-row input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
+.volume-row input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: #e9b45c; }
+.volume-row input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #e9b45c; border: 2px solid #3a240c; }
+.volume-row output { flex: none; min-width: 44px; text-align: right; font-family: var(--font-en); font-size: 0.78rem; color: var(--gold-2); font-weight: 700; letter-spacing: 0.02em; }
+.mood-tip { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 0 4px 2px; text-align: center; font-size: 0.69rem; color: rgba(244, 233, 210, 0.42); letter-spacing: 0.03em; }
+.mood-tip i { width: 5px; height: 5px; flex: none; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(233, 180, 92, 0.7); }
+
 /* ---------- 动画 ---------- */
 @keyframes twinkle { from { opacity: calc(var(--o, 0.35) * 0.25); transform: scale(0.8); } to { opacity: var(--o, 0.35); transform: scale(1.12); } }
 @keyframes auraSpin { to { transform: rotate(360deg); } }
@@ -486,6 +690,15 @@ img { max-width: 100%; }
 @keyframes ringSpin { to { transform: rotate(360deg); } }
 @keyframes emblemFloat { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-7px) rotate(1.4deg); } }
 @keyframes sparkTwinkle { 0% { opacity: 0.25; transform: scale(0.55) rotate(-18deg); } 100% { opacity: 1; transform: scale(1.15) rotate(18deg); } }
+@keyframes titleSheen { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+@keyframes orbitSpin { to { transform: rotate(360deg); } }
+@keyframes wheelBreathe { 0% { opacity: 0.62; transform: scale(0.94); } 100% { opacity: 1; transform: scale(1.05); } }
+@keyframes driftA { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(4vw, 3vh, 0) scale(1.08); } }
+@keyframes driftB { 0% { transform: translate3d(0, 0, 0) scale(1.04); } 100% { transform: translate3d(-4vw, 4vh, 0) scale(0.96); } }
+@keyframes driftC { 0% { transform: translate3d(0, 0, 0) scale(0.97); } 100% { transform: translate3d(3vw, -3vh, 0) scale(1.06); } }
+@keyframes lootShine { 0% { transform: translateX(-180%) rotate(8deg); opacity: 0; } 16% { opacity: 1; } 56% { opacity: 1; } 100% { transform: translateX(430%) rotate(8deg); opacity: 0; } }
+@keyframes innerGlow { from { opacity: 0.6; } to { opacity: 1; } }
+@keyframes themeFlash { 0% { opacity: 0; } 18% { opacity: 0.72; } 100% { opacity: 0; } }
 
 /* ---------- 平板竖屏：图鉴三列 ---------- */
 @media (min-width: 560px) and (max-width: 979px) {
@@ -609,6 +822,9 @@ img { max-width: 100%; }
   .brand-text small { display: none; }
   .icon-btn { width: 38px; height: 38px; }
   .dex-btn { height: 38px; padding: 0 10px 0 9px; gap: 6px; }
+  .mood-btn { height: 38px; padding: 0 10px 0 9px; gap: 6px; }
+  .mood-btn svg { width: 16px; height: 16px; }
+  .mood-btn-label { font-size: 0.86rem; }
   .stage { padding-left: 14px; padding-right: 14px; }
   .foot-extra { display: none; }
 }
@@ -624,11 +840,183 @@ img { max-width: 100%; }
   .dex-icon img { width: 38px; height: 38px; }
 }
 
+/* ---------- 氛围面板与双主题响应式 ---------- */
+.reveal { --cream: #f4e9d2; --cream-dim: #c9bea7; --muted: #8d978d; --gold: #e9b45c; --gold-2: #ffe0a0; --gold-deep: #9a6a2a; }
+@media (min-width: 700px) {
+  .mood { align-items: center; padding: 24px; }
+  .mood-sheet { border-radius: 28px; border-bottom: 1px solid rgba(233, 180, 92, 0.26); width: min(100%, 600px); max-height: 90dvh; transform: translateY(26px) scale(0.985); }
+  .mood.is-open .mood-sheet { transform: none; }
+  .mood-head { padding: 24px 26px 8px; }
+  .mood-title-wrap h2 { font-size: 1.85rem; }
+  .mood-body { padding: 8px 26px 22px; gap: 16px; }
+  .mood-section { padding: 15px 16px 16px; }
+  .theme-preview { height: 88px; }
+}
+@media (max-width: 699px) and (max-height: 700px) {
+  .mood-head { padding-top: 16px; }
+  .mood-title-wrap h2 { font-size: 1.45rem; }
+  .mood-sub { display: none; }
+  .mood-body { gap: 11px; }
+  .mood-section { padding: 11px 12px 12px; }
+  .mood-row { padding: 7px 0; }
+  .theme-preview { height: 62px; }
+  .theme-card { gap: 7px; }
+  .mood-tip { display: none; }
+}
+@media (max-width: 380px) {
+  .mood-body { padding-left: 14px; padding-right: 14px; }
+  .mood-head { padding-left: 16px; padding-right: 16px; }
+  .mood-section { padding-left: 10px; padding-right: 10px; }
+  .theme-grid { gap: 7px; }
+  .theme-preview { height: 64px; }
+  .theme-copy strong { font-size: 0.9rem; }
+  .theme-copy small { font-size: 0.63rem; }
+  .mood-section-head span { font-size: 0.58rem; }
+  .mood-row-copy small { font-size: 0.63rem; }
+}
+
+/* ---------- 羊皮纸主题（晨光象牙 · 古铜墨色） ---------- */
+html[data-theme="parchment"] {
+  --ink: #efe3c9; --ink-2: #f7eedc; --panel: #fbf4e3; --line: rgba(88, 60, 26, 0.16);
+  --cream: #322516; --cream-dim: #59472f; --muted: #7f6c52;
+  --gold: #9a641c; --gold-2: #7b4d12; --gold-deep: #d8b878;
+  color-scheme: light;
+}
+html[data-theme="parchment"] body { color: var(--cream); }
+html[data-theme="parchment"] .bg-orn {
+  background:
+    radial-gradient(ellipse 85% 55% at 50% -12%, #fff7e5 0%, rgba(250, 236, 207, 0.65) 38%, transparent 68%),
+    radial-gradient(ellipse 60% 50% at 88% 30%, rgba(229, 192, 124, 0.45), transparent 70%),
+    linear-gradient(180deg, #f6ecd6 0%, #efe1c4 52%, #e5d2ae 100%);
+}
+html[data-theme="parchment"] .bg-orn::after { opacity: 0.16; mix-blend-mode: multiply; }
+html[data-theme="parchment"] .bg-glow--a { background: radial-gradient(circle, rgba(80, 155, 126, 0.26), transparent 66%); opacity: 0.8; }
+html[data-theme="parchment"] .bg-glow--b { background: radial-gradient(circle, rgba(219, 154, 58, 0.36), transparent 66%); opacity: 0.72; }
+html[data-theme="parchment"] .bg-glow--c { background: radial-gradient(circle, rgba(145, 104, 160, 0.22), transparent 66%); opacity: 0.6; }
+html[data-theme="parchment"] .bg-arc { border-color: rgba(128, 88, 35, 0.15); }
+html[data-theme="parchment"] .bg-arc--b { border-color: rgba(128, 88, 35, 0.09); }
+html[data-theme="parchment"] .bg-arc--c { border-color: rgba(55, 108, 88, 0.15); }
+html[data-theme="parchment"] .bg-stars i { background: #9b6a2e !important; opacity: 0.26; }
+html[data-theme="parchment"] .brand { color: var(--cream); }
+html[data-theme="parchment"] .brand-mark { color: #9a641c; filter: drop-shadow(0 4px 10px rgba(154, 100, 28, 0.26)); }
+html[data-theme="parchment"] .brand-text small { color: #8a5a1b; opacity: 0.85; }
+html[data-theme="parchment"] .dex-btn {
+  border-color: rgba(137, 91, 29, 0.38); color: var(--cream);
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.82), rgba(244, 228, 198, 0.56));
+  box-shadow: 0 6px 16px rgba(120, 80, 30, 0.1);
+}
+html[data-theme="parchment"] .dex-btn svg { color: #8b5c1f; }
+html[data-theme="parchment"] .dex-btn:hover { border-color: rgba(137, 91, 29, 0.65); background: linear-gradient(180deg, rgba(255, 252, 243, 0.96), rgba(246, 232, 205, 0.82)); }
+html[data-theme="parchment"] .mood-btn {
+  border-color: rgba(43, 113, 95, 0.38); color: var(--cream);
+  background: linear-gradient(180deg, rgba(240, 252, 246, 0.84), rgba(208, 234, 222, 0.56));
+  box-shadow: 0 6px 16px rgba(50, 100, 80, 0.1);
+}
+html[data-theme="parchment"] .mood-btn svg { color: #2b7160; }
+html[data-theme="parchment"] .mood-btn:hover { border-color: rgba(43, 113, 95, 0.65); background: linear-gradient(180deg, rgba(248, 255, 251, 0.97), rgba(215, 240, 229, 0.84)); }
+html[data-theme="parchment"] .title-small { color: #7b6345; }
+html[data-theme="parchment"] .title-big {
+  background: linear-gradient(180deg, #4b3113 0%, #8b5a1c 48%, #b7822e 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(94, 61, 20, 0.22));
+}
+html[data-theme="parchment"] .eyebrow { color: var(--gold); }
+html[data-theme="parchment"] .hero-desc { color: #5d4a32; }
+html[data-theme="parchment"] .ticker { color: #3d2d1b; }
+html[data-theme="parchment"] .spin-hint { color: rgba(73, 52, 25, 0.55); }
+html[data-theme="parchment"] .site-foot p { color: rgba(71, 52, 27, 0.58); }
+html[data-theme="parchment"] .site-foot a { color: #8f5a17; text-decoration-color: rgba(143, 90, 23, 0.38); }
+html[data-theme="parchment"] .wheel-aura { opacity: 0.32; filter: blur(42px) saturate(1.1); }
+html[data-theme="parchment"] .wheel-halo { opacity: 0.62; }
+html[data-theme="parchment"] .wheel-gloss { opacity: 0.56; }
+html[data-theme="parchment"] .wheel-orbit { color: #9a6a27; opacity: 0.84; filter: drop-shadow(0 0 6px rgba(154, 106, 39, 0.2)); }
+html[data-theme="parchment"] .taste-row {
+  border-color: rgba(92, 63, 28, 0.16);
+  background: linear-gradient(90deg, rgba(var(--crgb), 0.22), rgba(160, 118, 60, 0.08) 55%, rgba(255, 255, 255, 0.2));
+  box-shadow: 0 4px 14px rgba(110, 78, 35, 0.05);
+}
+html[data-theme="parchment"] .taste-row:hover { border-color: rgba(110, 75, 30, 0.45); background: linear-gradient(90deg, rgba(var(--crgb), 0.3), rgba(160, 118, 60, 0.1) 60%, rgba(255, 255, 255, 0.26)); }
+html[data-theme="parchment"] .taste-icon { background: rgba(255, 255, 255, 0.42); border-color: rgba(97, 67, 30, 0.22); }
+html[data-theme="parchment"] .taste-name { color: #33251a; }
+html[data-theme="parchment"] .taste-tag { color: #7a6548; }
+html[data-theme="parchment"] .taste-count { filter: brightness(0.62) saturate(1.15); }
+html[data-theme="parchment"] .legend-pill { color: #4c3a24; background: rgba(var(--crgb), 0.16); border-color: rgba(94, 64, 28, 0.22); }
+html[data-theme="parchment"] .legend-pill:hover { background: rgba(var(--crgb), 0.26); color: #2b1e10; }
+html[data-theme="parchment"] .legend-num { color: #5d4428; font-weight: 700; opacity: 0.8; }
+html[data-theme="parchment"] .dex { background: rgba(44, 31, 15, 0.44); }
+html[data-theme="parchment"] .dex-sheet {
+  background: linear-gradient(180deg, #fcf5e6 0%, #f4e7ce 40%, #eeddc0 100%);
+  border-color: rgba(126, 86, 33, 0.35);
+  box-shadow: 0 -24px 80px rgba(50, 30, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+html[data-theme="parchment"] .dex-sheet::before { opacity: 0.1; mix-blend-mode: multiply; }
+html[data-theme="parchment"] .dex-title-wrap .eyebrow { color: #8b5a1b; }
+html[data-theme="parchment"] .dex-title-wrap h2 { color: #33230f; }
+html[data-theme="parchment"] .dex-sub { color: #7a6549; }
+html[data-theme="parchment"] .dex .glass-btn, html[data-theme="parchment"] .mood-close {
+  background: rgba(255, 251, 240, 0.66); border-color: rgba(107, 75, 33, 0.28); color: #523b1e;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+html[data-theme="parchment"] .dex .glass-btn:hover, html[data-theme="parchment"] .mood-close:hover { background: rgba(255, 252, 244, 0.96); border-color: rgba(107, 75, 33, 0.5); }
+html[data-theme="parchment"] .filter-chip { border-color: rgba(104, 73, 33, 0.22); background: rgba(255, 255, 255, 0.32); color: #5d4930; }
+html[data-theme="parchment"] .filter-chip:hover { border-color: rgba(104, 73, 33, 0.45); color: #2f2112; }
+html[data-theme="parchment"] .filter-chip[aria-pressed="true"] { background: linear-gradient(180deg, #6e4a1d, #8a5c25); color: #fff4df; border-color: transparent; }
+html[data-theme="parchment"] .filter-chip[aria-pressed="true"] .dot { background: #ffe2a8; }
+html[data-theme="parchment"] .filter-chip[aria-pressed="true"] .n { opacity: 0.75; }
+html[data-theme="parchment"] .dex-card {
+  background: linear-gradient(180deg, #fffaf0 0%, #f6ecd7 100%);
+  border-color: rgba(111, 78, 34, 0.18); box-shadow: 0 4px 14px rgba(100, 70, 25, 0.07);
+}
+html[data-theme="parchment"] .dex-card::before { opacity: 0.85; background: radial-gradient(circle at 50% 30%, rgba(var(--crgb), 0.22), transparent 65%); }
+html[data-theme="parchment"] .dex-card:hover { border-color: rgba(var(--crgb), 0.62); background: linear-gradient(180deg, #fffdf6 0%, #f8efdc 100%); }
+html[data-theme="parchment"] .dex-icon { background: rgba(255, 251, 241, 0.75); border-color: rgba(var(--crgb), 0.55); box-shadow: 0 0 0 4px rgba(var(--crgb), 0.1); }
+html[data-theme="parchment"] .dex-name { color: #33241a; }
+html[data-theme="parchment"] .dex-cat { filter: brightness(0.62) saturate(1.15); }
+html[data-theme="parchment"] .dex-desc { color: #6e5a40; }
+html[data-theme="parchment"] .dex-foot { border-top-color: rgba(99, 68, 29, 0.14); color: #7d694e; }
+html[data-theme="parchment"] .dex-empty { color: #7d694e; }
+html[data-theme="parchment"] .mood { background: rgba(44, 31, 15, 0.44); }
+html[data-theme="parchment"] .mood-sheet {
+  background: linear-gradient(180deg, #fcf5e6 0%, #f4e7ce 44%, #eeddc0 100%);
+  border-color: rgba(126, 86, 33, 0.35);
+  box-shadow: 0 -24px 80px rgba(50, 30, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+html[data-theme="parchment"] .mood-sheet::before { opacity: 0.1; mix-blend-mode: multiply; }
+html[data-theme="parchment"] .mood-title-wrap .eyebrow { color: #8b5a1b; }
+html[data-theme="parchment"] .mood-title-wrap h2 { color: #33230f; }
+html[data-theme="parchment"] .mood-sub { color: #7a6549; }
+html[data-theme="parchment"] .mood-section {
+  background: rgba(255, 252, 244, 0.5); border-color: rgba(103, 72, 32, 0.15); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-theme="parchment"] .mood-section-head h3,
+html[data-theme="parchment"] .mood-row-copy strong,
+html[data-theme="parchment"] .volume-row label { color: #33230f; }
+html[data-theme="parchment"] .mood-section-head span,
+html[data-theme="parchment"] .mood-row-copy small,
+html[data-theme="parchment"] .mood-tip { color: #7d694d; }
+html[data-theme="parchment"] .theme-card { background: rgba(255, 252, 245, 0.58); border-color: rgba(104, 73, 33, 0.2); color: #33230f; }
+html[data-theme="parchment"] .theme-card:hover { border-color: rgba(154, 100, 28, 0.55); }
+html[data-theme="parchment"] .theme-card[aria-checked="true"] {
+  border-color: rgba(141, 90, 23, 0.8); background: rgba(255, 250, 238, 0.92);
+  box-shadow: 0 0 0 1px rgba(141, 90, 23, 0.22), 0 10px 24px rgba(100, 70, 25, 0.14);
+}
+html[data-theme="parchment"] .theme-copy strong { color: #33230f; }
+html[data-theme="parchment"] .theme-copy small { color: #7b664b; }
+html[data-theme="parchment"] .mood-row + .mood-row,
+html[data-theme="parchment"] .volume-row { border-top-color: rgba(104, 73, 33, 0.14); }
+html[data-theme="parchment"] .switch { border-color: rgba(104, 73, 33, 0.28); background: rgba(90, 66, 38, 0.16); box-shadow: inset 0 1px 3px rgba(70, 45, 15, 0.18); }
+html[data-theme="parchment"] .switch span { background: linear-gradient(180deg, #fffdf8, #e7d7ba); box-shadow: 0 2px 5px rgba(80, 50, 15, 0.28); }
+html[data-theme="parchment"] .switch[aria-checked="true"] { background: linear-gradient(180deg, #9a641c, #c48b35); border-color: rgba(122, 80, 20, 0.6); box-shadow: 0 0 14px rgba(154, 100, 28, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+html[data-theme="parchment"] .volume-row output { color: #855619; }
+html[data-theme="parchment"] .mood-tip i { background: #9a641c; box-shadow: 0 0 8px rgba(154, 100, 28, 0.4); }
+
 /* ---------- 减少动态效果 ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
-  .wheel-aura, .hub-halo, .emblem-halo, .emblem-rings, .emblem img, .emblem-spark, .fx-rays { animation: none !important; }
+  .wheel-aura, .hub-halo, .emblem-halo, .emblem-rings, .emblem img, .emblem-spark, .fx-rays,
+  .wheel-halo, .orbit-spin, .bg-glow, .title-big, .loot-shine, .emblem::after, .reveal.is-open .loot::before { animation: none !important; }
   .fx-flash { display: none; }
+  .theme-flash { display: none; }
   .bg-stars i { animation: none !important; }
   .spin-btn::before { display: none; }
 }
@@ -647,6 +1035,7 @@ img { max-width: 100%; }
     <span class="bg-arc bg-arc--c"></span>
     <span class="bg-stars" id="bgStars"></span>
   </div>
+  <canvas class="ambient-canvas" id="ambientCanvas" aria-hidden="true"></canvas>
 
   <div id="page">
     <header class="topbar">
@@ -666,7 +1055,13 @@ img { max-width: 100%; }
         </span>
       </a>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="soundBtn" aria-label="关闭音效与震动" aria-pressed="false"></button>
+        <button type="button" class="mood-btn" id="moodBtn" aria-label="打开氛围与主题设置" aria-haspopup="dialog" aria-controls="mood">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M11 3.5l1.7 4.6 4.6 1.7-4.6 1.7L11 16.1 9.3 11.5 4.7 9.8l4.6-1.7L11 3.5Z"/>
+            <path d="M18.5 14.5l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2Z"/>
+          </svg>
+          <span class="mood-btn-label">氛围</span>
+        </button>
         <button type="button" class="dex-btn" id="dexBtn" aria-label="打开遗物图鉴" aria-haspopup="dialog" aria-controls="dex">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
             <rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/>
@@ -690,12 +1085,30 @@ img { max-width: 100%; }
 
       <section class="play" aria-label="遗物转盘区">
         <div class="wheel-stage" id="wheelStage">
+          <div class="wheel-halo" aria-hidden="true"></div>
           <div class="wheel-aura" aria-hidden="true"></div>
           <div class="wheel-floor" aria-hidden="true"></div>
+          <svg class="wheel-orbit" id="wheelOrbit" viewBox="0 0 900 900" aria-hidden="true" focusable="false">
+            <g class="orbit-spin">
+              <circle cx="450" cy="450" r="438" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1 15" opacity=".62"/>
+              <circle cx="450" cy="450" r="424" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-dasharray="120 640" opacity=".45"/>
+              <g fill="currentColor">
+                <path d="M450 0l7 14-7 14-7-14z"/>
+                <path d="M0 -14 L7 0 L0 14 L-7 0Z" transform="translate(900 450)"/>
+                <path d="M0 -14 L7 0 L0 14 L-7 0Z" transform="translate(450 900)"/>
+                <path d="M0 -14 L7 0 L0 14 L-7 0Z" transform="translate(0 450)"/>
+              </g>
+            </g>
+            <g class="orbit-spin orbit-spin--rev">
+              <circle cx="450" cy="450" r="448" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="34 108" opacity=".4"/>
+              <circle cx="450" cy="450" r="454" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2 22" opacity=".45"/>
+            </g>
+          </svg>
           <svg class="wheel-frame" id="frameSvg" viewBox="0 0 840 840" aria-hidden="true" focusable="false"></svg>
           <div class="wheel-disc" id="wheelDisc">
             <svg id="wheelSvg" viewBox="0 0 800 800" aria-hidden="true" focusable="false"></svg>
           </div>
+          <div class="wheel-gloss" aria-hidden="true"></div>
           <div class="pointer" aria-hidden="true">
             <svg viewBox="0 0 88 122" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -769,6 +1182,7 @@ img { max-width: 100%; }
     <div class="fx-orn fx-orn--tl" aria-hidden="true"></div>
     <div class="fx-orn fx-orn--br" aria-hidden="true"></div>
     <div class="fx-flash" id="fxFlash" aria-hidden="true"></div>
+    <div class="fx-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
     <div class="reveal-top">
       <span class="reveal-mark"><i aria-hidden="true"></i><span id="revealKicker">RELIC FOUND</span></span>
@@ -785,6 +1199,7 @@ img { max-width: 100%; }
 
     <div class="reveal-scroll" id="revealScroll">
       <article class="loot" id="lootCard" tabindex="-1">
+        <span class="loot-shine" aria-hidden="true"></span>
         <div class="loot-head">
           <span class="loot-badge" id="lootBadge">命运揭晓</span>
           <span class="loot-cat" id="lootCat"></span>
@@ -839,7 +1254,60 @@ img { max-width: 100%; }
     </div>
   </div>
 
+  <!-- 氛围与主题设置 -->
+  <div class="mood" id="mood" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="moodTitle">
+    <div class="mood-sheet">
+      <div class="mood-head">
+        <div class="mood-title-wrap">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>ATMOSPHERE</p>
+          <h2 id="moodTitle">氛围与主题</h2>
+          <p class="mood-sub">换一种气质，让今晚的转盘更合心意。</p>
+        </div>
+        <button type="button" class="mood-close glass-btn glass-btn--icon" id="moodClose" aria-label="关闭氛围设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="mood-body">
+        <section class="mood-section" aria-labelledby="themeLabel">
+          <div class="mood-section-head"><h3 id="themeLabel">主题</h3><span>立即生效 · 自动记住</span></div>
+          <div class="theme-grid" id="themeGrid" role="radiogroup" aria-labelledby="themeLabel">
+            <button type="button" class="theme-card" data-theme="gilded" role="radio" aria-checked="true">
+              <span class="theme-preview theme-preview--gilded" aria-hidden="true"><i></i><b></b></span>
+              <span class="theme-copy"><strong>鎏金星夜</strong><small>墨绿夜幕 · 金箔星盘</small></span>
+              <span class="theme-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </button>
+            <button type="button" class="theme-card" data-theme="parchment" role="radio" aria-checked="false">
+              <span class="theme-preview theme-preview--parchment" aria-hidden="true"><i></i><b></b></span>
+              <span class="theme-copy"><strong>羊皮纸</strong><small>晨光象牙 · 古铜墨韵</small></span>
+              <span class="theme-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="mood-section" aria-labelledby="soundLabel">
+          <div class="mood-section-head"><h3 id="soundLabel">声音</h3><span>首次点击后开始发声</span></div>
+          <div class="mood-row">
+            <div class="mood-row-copy"><strong>音效与震动</strong><small>转盘风声、停格与四套登场旋律</small></div>
+            <button type="button" class="switch" id="sfxSwitch" role="switch" aria-checked="true" aria-label="音效与震动"><span></span></button>
+          </div>
+          <div class="mood-row">
+            <div class="mood-row-copy"><strong>氛围配乐</strong><small>原创合成 · 空灵拨弦与和声，循环播放</small></div>
+            <button type="button" class="switch" id="musicSwitch" role="switch" aria-checked="false" aria-label="氛围配乐"><span></span></button>
+          </div>
+          <div class="volume-row">
+            <label for="volumeRange">音量</label>
+            <input type="range" id="volumeRange" min="0" max="100" step="1" value="65" aria-label="音量">
+            <output id="volumeOut" for="volumeRange">65%</output>
+          </div>
+        </section>
+
+        <p class="mood-tip"><i aria-hidden="true"></i>推荐戴上耳机：每一次落格，都有声音。</p>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="theme-flash" id="themeFlash" aria-hidden="true"></div>
 
   <noscript>
     <div class="noscript-note">这个转盘需要启用 JavaScript 才能转动。请在浏览器设置中允许 JavaScript 后刷新页面。</div>
@@ -852,18 +1320,61 @@ img { max-width: 100%; }
 (function () {
   'use strict';
 
+  // 原创循环氛围配乐参数：D 大调五声/调式，72 BPM，16 拍 ≈ 13.33 秒一循环。
+  // 旋律走向、和弦排列与节奏型都是本文件里现写的合成序列，不引用任何现成歌曲。
+  const MUSIC_BPM = 72;
+  const MUSIC_LOOP_BEATS = 16;
+  const MUSIC_BUS_LEVEL = 0.5;   // 音乐总线相对 volume 的增益（让配乐轻于音效）
+  const MUSIC_DEFAULT_VOLUME = 0.65;
+  const MUSIC_TIMER_MS = 400;    // 前瞻调度器心跳
+  const MUSIC_FADE_OUT = 0.9;    // stopMusic 后声部收声的淡出窗口（秒）
+  const MUSIC_CLEANUP_MS = 1600; // 淡出后断开节点（毫秒）
+
+  // 一圈和声：Dadd9 → Bm11 → Gmaj9 → A9sus → Dadd9（最后一小节 2+2 拍解决回主和弦）
+  const MUSIC_CHORDS = [
+    { beat: 0, beats: 4, root: 73.42, notes: [146.83, 220.00, 329.63, 369.99] },
+    { beat: 4, beats: 4, root: 61.74, notes: [123.47, 185.00, 220.00, 293.66] },
+    { beat: 8, beats: 4, root: 49.00, notes: [98.00, 146.83, 246.94, 369.99] },
+    { beat: 12, beats: 2, root: 55.00, notes: [110.00, 164.81, 246.94, 293.66] },
+    { beat: 14, beats: 2, root: 73.42, notes: [146.83, 220.00, 329.63, 369.99] }
+  ];
+
+  // 拨弦琶音用的 D 大调五声音阶（D E F# A B），以及每小节 8 个八分音符格子的走向（-1 = 休止）
+  const MUSIC_SCALE = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99, 880.00, 987.77, 1174.66];
+  const MUSIC_ARP = [
+    [5, -1, 7, 6, 8, 7, 5, -1],
+    [4, 6, 7, -1, 9, 8, 7, 6],
+    [5, 7, 8, -1, 9, 8, 7, -1],
+    [3, 5, 6, 7, 8, 7, 5, -1]
+  ];
+  const MUSIC_BELL_TIMES = [3.5, 7.25, 11.5, 14.5]; // 拍
+  const MUSIC_BELLS = [1174.66, 1318.51, 1479.98, 1760.00, 1975.53]; // D6 E6 F#6 A6 B6
+
   class RelicSound {
     constructor() {
       this.ctx = null;
+      this.comp = null;        // 主压缩器（SFX 与音乐共用）
       this.master = null;
+      this.musicBus = null;    // 独立音乐总线：只受 volume 影响，不受 muted 影响
       this.noiseBuf = null;
       this.muted = false;
-      this.volume = 0.62;
+      this.volume = MUSIC_DEFAULT_VOLUME;
       this.lastTickAt = 0;
+      this.musicOn = false;    // 只作标记，不自行启动
+      this.musicPlaying = false;
+      this.musicSession = null;
+      this.musicGen = 0;
     }
 
     ensure() {
       if (this.ctx) {
+        try {
+          if (!this.comp) this._ensureComp();
+          if (!this.master) this._buildSfxBus();
+          if (!this.musicBus) this._buildMusicBus();
+        } catch (err) {
+          return false;
+        }
         if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         return true;
       }
@@ -871,17 +1382,12 @@ img { max-width: 100%; }
       if (!AC) return false;
       try {
         this.ctx = new AC();
-        this.master = this.ctx.createGain();
-        this.master.gain.value = this.muted ? 0 : this.volume;
-        // 轻微压限，避免和弦叠加时削波
-        const comp = this.ctx.createDynamicsCompressor();
-        comp.threshold.value = -14;
-        comp.knee.value = 18;
-        comp.ratio.value = 5;
-        comp.attack.value = 0.004;
-        comp.release.value = 0.2;
-        this.master.connect(comp);
-        comp.connect(this.ctx.destination);
+        // 轻微压限，避免和弦叠加时削波；SFX 与音乐最后都汇入它
+        this._ensureComp();
+        // SFX 总线：保持 this.master 作为所有现有音效的唯一出口
+        this._buildSfxBus();
+        // 独立音乐总线：默认 0 增益，由 startMusic 淡入
+        this._buildMusicBus();
         const len = Math.floor(this.ctx.sampleRate * 1.2);
         const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         const data = buf.getChannelData(0);
@@ -890,10 +1396,53 @@ img { max-width: 100%; }
         if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         return true;
       } catch (err) {
+        try { if (this.master) this.master.disconnect(); } catch (e) { /* ignore */ }
+        try { if (this.musicBus) this.musicBus.disconnect(); } catch (e) { /* ignore */ }
+        try { if (this.comp) this.comp.disconnect(); } catch (e) { /* ignore */ }
         this.ctx = null;
+        this.comp = null;
         this.master = null;
+        this.musicBus = null;
+        this.noiseBuf = null;
         return false;
       }
+    }
+
+    // 创建（或复用）压缩器，并把输出接到 destination
+    _ensureComp() {
+      if (!this.ctx) return null;
+      if (this.comp) return this.comp;
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 18;
+      comp.ratio.value = 5;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.2;
+      comp.connect(this.ctx.destination);
+      this.comp = comp;
+      return comp;
+    }
+
+    // SFX 总线：保留 this.master 的语义，只受 muted / volume 影响
+    _buildSfxBus() {
+      if (!this.ctx) return null;
+      try { if (this.master) this.master.disconnect(); } catch (err) { /* ignore */ }
+      const g = this.ctx.createGain();
+      g.gain.value = this.muted ? 0 : this.volume;
+      g.connect(this._ensureComp());
+      this.master = g;
+      return g;
+    }
+
+    // 音乐总线：与 SFX 并行但独立，不受 muted 影响；只在 startMusic 时淡入
+    _buildMusicBus() {
+      if (!this.ctx) return null;
+      try { if (this.musicBus) this.musicBus.disconnect(); } catch (err) { /* ignore */ }
+      const g = this.ctx.createGain();
+      g.gain.value = 0;
+      g.connect(this._ensureComp());
+      this.musicBus = g;
+      return g;
     }
 
     setMuted(muted) {
@@ -903,6 +1452,515 @@ img { max-width: 100%; }
         this.master.gain.cancelScheduledValues(t);
         this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, t, 0.025);
       }
+    }
+
+    setVolume(v) {
+      const n = Number(v);
+      this.volume = Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : MUSIC_DEFAULT_VOLUME;
+      if (this.ctx) {
+        const t = this.ctx.currentTime;
+        if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, t, 0.04);
+        // 音乐只在播放时跟随音量；已停播/正在淡出的总线保持 0
+        if (this.musicBus && this.musicPlaying) {
+          this.musicBus.gain.setTargetAtTime(this.volume * MUSIC_BUS_LEVEL, t, 0.04);
+        }
+      }
+      return this.volume;
+    }
+
+    setMusicOn(on) {
+      this.musicOn = !!on;
+      if (this.musicOn) {
+        if (this.ensure()) this.startMusic();
+      } else {
+        this.stopMusic();
+      }
+    }
+
+    /* ---------- 原创合成配乐：全部由 WebAudio 节点现场合成，无音频文件、无外部 URL ---------- */
+
+    // 给当前正在排的循环记账；节流回收时按循环桶整批断开
+    _track(session, node, isSource) {
+      if (!node || !session) return node;
+      const bucket = session.current;
+      if (bucket) {
+        bucket.nodes.push(node);
+        if (isSource) bucket.sources.push(node);
+      } else {
+        session.nodes.push(node);
+        if (isSource) session.sources.push(node);
+      }
+      return node;
+    }
+
+    // 合成的混响脉冲响应：按指数衰减的低通噪声，左右声道用不同的伪随机序列
+    _makeReverbIR(seconds, decay) {
+      const rate = this.ctx.sampleRate;
+      const len = Math.max(1, Math.floor(rate * seconds));
+      const buf = this.ctx.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buf.getChannelData(ch);
+        let seed = ch === 0 ? 0x9e3779b9 : 0x51ed270b;
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const white = (seed / 4294967296) * 2 - 1;
+          lp += (white - lp) * 0.42; // 一阶低通，柔化高频
+          data[i] = lp * Math.pow(1 - i / len, decay);
+        }
+      }
+      return buf;
+    }
+
+    _createMusicSession(gen) {
+      const ctx = this.ctx;
+      const beat = 60 / MUSIC_BPM;
+      const bus = ctx.createGain();
+      bus.gain.value = 1;
+      bus.connect(this.musicBus);
+      const session = {
+        gen: gen,
+        bus: bus,
+        nodes: [bus],
+        sources: [],
+        buckets: [],
+        current: null,
+        delaySend: null,
+        timer: null,
+        disposeTimer: null,
+        loopIndex: 0,
+        nextLoopAt: 0,
+        loopDur: beat * MUSIC_LOOP_BEATS
+      };
+      // 合成混响：主和声/拨弦/铃音整体送一点湿润感
+      try {
+        if (ctx.createConvolver) {
+          const conv = ctx.createConvolver();
+          conv.buffer = this._makeReverbIR(2.4, 3.0);
+          const wet = ctx.createGain();
+          wet.gain.value = 0.24;
+          bus.connect(conv);
+          conv.connect(wet);
+          wet.connect(this.musicBus);
+          session.nodes.push(conv, wet);
+        }
+      } catch (err) { /* 没有 Convolver 的环境退化为纯干声 + 延迟 */ }
+      // 附点八分延迟：给拨弦/铃音一点回声尾巴
+      try {
+        const delay = ctx.createDelay(2);
+        delay.delayTime.value = Math.min(1.8, beat * 0.75);
+        const fb = ctx.createGain();
+        fb.gain.value = 0.3;
+        const tone = ctx.createBiquadFilter();
+        tone.type = 'lowpass';
+        tone.frequency.value = 2200;
+        tone.Q.value = 0.5;
+        const wet = ctx.createGain();
+        wet.gain.value = 0.32;
+        const send = ctx.createGain();
+        send.gain.value = 0.5;
+        send.connect(delay);
+        delay.connect(tone);
+        tone.connect(fb);
+        fb.connect(delay);
+        delay.connect(wet);
+        wet.connect(this.musicBus);
+        session.delaySend = send;
+        session.nodes.push(delay, fb, tone, wet, send);
+      } catch (err) { session.delaySend = null; }
+      return session;
+    }
+
+    startMusic() {
+      if (!this.musicOn || this.musicPlaying) return;
+      if (!this.ensure() || !this.ctx) return;
+      const ctx = this.ctx;
+      let session = null;
+      try {
+        this.musicGen += 1;
+        const gen = this.musicGen;
+        this._buildMusicBus(); // 每次开播都用一条全新的干净音乐总线
+        if (!this.musicBus) return;
+        session = this._createMusicSession(gen);
+        this.musicSession = session;
+        this.musicPlaying = true;
+        const t = ctx.currentTime;
+        this.musicBus.gain.setValueAtTime(0.0001, t);
+        this.musicBus.gain.setTargetAtTime(this.volume * MUSIC_BUS_LEVEL, t, 0.4);
+        session.nextLoopAt = t + 0.16;
+        this._scheduleMusicLoop(session);
+        session.timer = setInterval(() => this._musicTick(session, gen), MUSIC_TIMER_MS);
+      } catch (err) {
+        if (session) this._disposeMusicSession(session, true);
+        this.musicPlaying = false;
+        this.musicSession = null;
+        try { if (this.musicBus) this.musicBus.disconnect(); } catch (e) { /* ignore */ }
+        this.musicBus = null;
+      }
+    }
+
+    stopMusic() {
+      const session = this.musicSession;
+      this.musicPlaying = false;
+      if (!session) return;
+      this.musicSession = null;
+      if (session.timer) {
+        clearInterval(session.timer);
+        session.timer = null;
+      }
+      const gen = session.gen;
+      const ctx = this.ctx;
+      if (ctx) {
+        const t = ctx.currentTime;
+        if (this.musicBus) this.musicBus.gain.setTargetAtTime(0, t, 0.15);
+        // 已预排的声部（包括下一循环还没开始的）统一在淡出窗口后收声
+        for (const bucket of session.buckets) {
+          for (const src of bucket.sources) {
+            try { src.stop(t + MUSIC_FADE_OUT); } catch (err) { /* ignore */ }
+          }
+        }
+      }
+      if (session.disposeTimer) clearTimeout(session.disposeTimer);
+      session.disposeTimer = setTimeout(() => {
+        session.disposeTimer = null;
+        this._disposeMusicSession(session, this.musicGen === gen);
+      }, MUSIC_CLEANUP_MS);
+    }
+
+    _disposeMusicSession(session, dropBus) {
+      if (!session) return;
+      if (session.timer) {
+        clearInterval(session.timer);
+        session.timer = null;
+      }
+      if (session.disposeTimer) {
+        clearTimeout(session.disposeTimer);
+        session.disposeTimer = null;
+      }
+      for (const bucket of session.buckets) {
+        for (const src of bucket.sources) { try { src.stop(); } catch (err) { /* ignore */ } }
+        for (const node of bucket.nodes) { try { node.disconnect(); } catch (err) { /* ignore */ } }
+      }
+      session.buckets.length = 0;
+      for (const src of session.sources) { try { src.stop(); } catch (err) { /* ignore */ } }
+      for (const node of session.nodes) { try { node.disconnect(); } catch (err) { /* ignore */ } }
+      session.nodes.length = 0;
+      session.sources.length = 0;
+      if (dropBus) {
+        if (this.musicSession === session) this.musicSession = null;
+        if (this.musicBus) {
+          try { this.musicBus.disconnect(); } catch (err) { /* ignore */ }
+          this.musicBus = null;
+        }
+      }
+    }
+
+    // lookahead 心跳：始终保持“当前循环 + 下一循环”已排好；顺带回收已结束的循环节点
+    _musicTick(session, gen) {
+      if (!this.musicPlaying || this.musicSession !== session || this.musicGen !== gen) return;
+      const ctx = this.ctx;
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      for (let i = session.buckets.length - 1; i >= 0; i--) {
+        const bucket = session.buckets[i];
+        if (bucket.endAt && bucket.endAt < now - 0.3) {
+          for (const node of bucket.nodes) { try { node.disconnect(); } catch (err) { /* ignore */ } }
+          session.buckets.splice(i, 1);
+        }
+      }
+      try {
+        let guard = 0;
+        while (session.nextLoopAt < now + session.loopDur + 0.25 && guard++ < 3) {
+          this._scheduleMusicLoop(session);
+        }
+      } catch (err) {
+        this.stopMusic();
+      }
+    }
+
+    _scheduleMusicLoop(session) {
+      const ctx = this.ctx;
+      const beat = 60 / MUSIC_BPM;
+      const loopDur = beat * MUSIC_LOOP_BEATS;
+      const now = ctx.currentTime;
+      let t0 = session.nextLoopAt;
+      // 后台被节流、错过了循环边界：不追赶旧拍点（避免多个循环叠着响），而是从当下重新起一圈
+      if (t0 < now - 0.05) t0 = now + 0.08;
+      session.nextLoopAt = t0 + loopDur;
+      session.loopDur = loopDur;
+      const li = session.loopIndex;
+      session.loopIndex = li + 1;
+
+      const bucket = { nodes: [], sources: [], endAt: t0 + loopDur + 3.0 };
+      session.buckets.push(bucket);
+      session.current = bucket;
+      try {
+        // 1) 柔和 pad 和弦 + 低音
+        for (const chord of MUSIC_CHORDS) {
+          const at = t0 + chord.beat * beat;
+          const dur = chord.beats * beat;
+          this._musicPad(session, at, dur, chord.notes);
+          this._musicBass(session, at, dur, chord.root);
+        }
+        // 2) 三角波拨弦琶音（D 大调五声，8 分音符，带休止与左右轻摆）
+        for (let bar = 0; bar < MUSIC_ARP.length; bar++) {
+          const row = MUSIC_ARP[bar];
+          for (let step = 0; step < row.length; step++) {
+            const idx = row[step];
+            if (idx < 0) continue;
+            const at = t0 + (bar * 4 + step * 0.5) * beat;
+            const accent = step === 0 ? 1.14 : (step % 2 === 0 ? 0.96 : 0.85);
+            const drift = 1 + 0.06 * Math.sin((li + bar * 3 + step) * 1.7);
+            const pan = Math.sin((step + li * 2 + bar) * 0.9) * 0.3;
+            this._musicPluck(session, at + 0.006, MUSIC_SCALE[idx], 0.056 * accent * drift, pan, 0.3);
+          }
+        }
+        // 3) 清脆铃音：每轮 4 颗，音高随循环轮换
+        for (let i = 0; i < MUSIC_BELL_TIMES.length; i++) {
+          const at = t0 + MUSIC_BELL_TIMES[i] * beat;
+          const freq = MUSIC_BELLS[(i + li) % MUSIC_BELLS.length];
+          const pan = (i % 2 === 0 ? -0.4 : 0.4) * (0.6 + 0.4 * Math.sin(li + i));
+          this._musicBell(session, at, freq, 0.024, pan);
+        }
+        // 4) 极轻的风声
+        this._musicAir(session, t0, beat * 6.4, { freq: 460, to: 920, q: 0.5, vol: 0.012, pan: -0.18 });
+        this._musicAir(session, t0 + beat * 8, beat * 6.2, { freq: 380, to: 780, q: 0.5, vol: 0.010, pan: 0.22 });
+        // 5) 沙锤：每两拍在后半拍轻点一下，力度非常轻
+        for (let s = 0; s < MUSIC_LOOP_BEATS * 2; s++) {
+          if (s % 4 !== 3) continue;
+          const at = t0 + s * 0.5 * beat;
+          const v = 0.0085 * (1 + 0.3 * Math.sin(s * 1.3 + li * 0.7));
+          this._musicShaker(session, at, v, -0.25 + 0.5 * (Math.floor(s / 4) % 2));
+        }
+      } finally {
+        session.current = null;
+      }
+    }
+
+    _musicPad(session, t0, dur, notes) {
+      const ctx = this.ctx;
+      const attack = Math.min(1.0, dur * 0.45);
+      const release = 1.15;
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.Q.value = 0.55;
+      filt.frequency.setValueAtTime(420, t0);
+      filt.frequency.linearRampToValueAtTime(1180, t0 + Math.min(2.6, dur * 0.6));
+      filt.frequency.linearRampToValueAtTime(640, t0 + dur + release);
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(1, t0 + attack);
+      env.gain.setValueAtTime(1, t0 + Math.max(attack, dur - 0.35));
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + release);
+      filt.connect(env);
+      env.connect(session.bus);
+      this._track(session, filt);
+      this._track(session, env);
+      const stopAt = t0 + dur + release + 0.08;
+      notes.forEach((freq, i) => {
+        const g = ctx.createGain();
+        g.gain.value = i === 0 ? 0.021 : 0.017;
+        g.connect(filt);
+        this._track(session, g);
+        const tri = ctx.createOscillator();
+        tri.type = 'triangle';
+        tri.frequency.setValueAtTime(freq, t0);
+        tri.detune.setValueAtTime(-5, t0);
+        tri.connect(g);
+        tri.start(t0);
+        tri.stop(stopAt);
+        this._track(session, tri, true);
+        const sine = ctx.createOscillator();
+        sine.type = 'sine';
+        sine.frequency.setValueAtTime(freq, t0);
+        sine.detune.setValueAtTime(6, t0);
+        sine.connect(g);
+        sine.start(t0);
+        sine.stop(stopAt);
+        this._track(session, sine, true);
+      });
+    }
+
+    _musicBass(session, t0, dur, root) {
+      const ctx = this.ctx;
+      const attack = 0.24;
+      const release = 0.95;
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 310;
+      filt.Q.value = 0.6;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(1, t0 + attack);
+      env.gain.setValueAtTime(1, t0 + Math.max(attack, dur - 0.25));
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + release);
+      filt.connect(env);
+      env.connect(session.bus);
+      this._track(session, filt);
+      this._track(session, env);
+      const stopAt = t0 + dur + release + 0.08;
+      [['sine', root, 0.08], ['triangle', root, 0.026], ['sine', root * 2, 0.022]].forEach((v) => {
+        const osc = ctx.createOscillator();
+        osc.type = v[0];
+        osc.frequency.setValueAtTime(v[1], t0);
+        const g = ctx.createGain();
+        g.gain.value = v[2];
+        osc.connect(g);
+        g.connect(filt);
+        osc.start(t0);
+        osc.stop(stopAt);
+        this._track(session, osc, true);
+        this._track(session, g);
+      });
+    }
+
+    _musicPluck(session, t0, freq, vol, pan, send) {
+      const ctx = this.ctx;
+      const dur = 1.05;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(Math.max(0.001, vol), t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      this._track(session, g);
+      let out = g;
+      if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = pan || 0;
+        g.connect(p);
+        out = p;
+        this._track(session, p);
+      }
+      out.connect(session.bus);
+      if (session.delaySend) {
+        const ds = ctx.createGain();
+        ds.gain.value = send === undefined ? 0.28 : send;
+        out.connect(ds);
+        ds.connect(session.delaySend);
+        this._track(session, ds);
+      }
+      const stopAt = t0 + dur + 0.06;
+      const tri = ctx.createOscillator();
+      tri.type = 'triangle';
+      tri.frequency.setValueAtTime(freq, t0);
+      tri.connect(g);
+      tri.start(t0);
+      tri.stop(stopAt);
+      this._track(session, tri, true);
+    }
+
+    _musicBell(session, t0, freq, vol, pan) {
+      const ctx = this.ctx;
+      const dur = 2.4;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(Math.max(0.001, vol), t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      this._track(session, g);
+      let out = g;
+      if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = pan || 0;
+        g.connect(p);
+        out = p;
+        this._track(session, p);
+      }
+      out.connect(session.bus);
+      if (session.delaySend) {
+        const ds = ctx.createGain();
+        ds.gain.value = 0.4;
+        out.connect(ds);
+        ds.connect(session.delaySend);
+        this._track(session, ds);
+      }
+      const stopAt = t0 + dur + 0.06;
+      [[freq, 1], [freq * 2.76, 0.16]].forEach((v) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(v[0], t0);
+        if (v[1] === 1) {
+          osc.connect(g);
+        } else {
+          const og = ctx.createGain();
+          og.gain.value = v[1];
+          osc.connect(og);
+          og.connect(g);
+          this._track(session, og);
+        }
+        osc.start(t0);
+        osc.stop(stopAt);
+        this._track(session, osc, true);
+      });
+    }
+
+    _musicAir(session, t0, dur, opts) {
+      if (!this.noiseBuf) return;
+      const ctx = this.ctx;
+      opts = opts || {};
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.loop = true;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.Q.value = opts.q === undefined ? 0.5 : opts.q;
+      const base = opts.freq || 520;
+      flt.frequency.setValueAtTime(base, t0);
+      flt.frequency.exponentialRampToValueAtTime(opts.to || base * 1.8, t0 + dur * 0.55);
+      flt.frequency.exponentialRampToValueAtTime(base, t0 + dur);
+      const g = ctx.createGain();
+      const peak = opts.vol === undefined ? 0.012 : opts.vol;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(peak, t0 + Math.min(1.8, dur * 0.4));
+      g.gain.linearRampToValueAtTime(peak * 0.6, t0 + dur * 0.7);
+      g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+      let out = g;
+      if (opts.pan !== undefined && ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = opts.pan;
+        g.connect(p);
+        out = p;
+        this._track(session, p);
+      }
+      src.connect(flt);
+      flt.connect(g);
+      out.connect(session.bus);
+      src.start(t0);
+      src.stop(t0 + dur + 0.06);
+      this._track(session, src, true);
+      this._track(session, flt);
+      this._track(session, g);
+    }
+
+    _musicShaker(session, t0, vol, pan) {
+      if (!this.noiseBuf) return;
+      const ctx = this.ctx;
+      const dur = 0.085;
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.loop = true;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'highpass';
+      flt.frequency.value = 5600;
+      flt.Q.value = 0.7;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(Math.max(0.0005, vol), t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      this._track(session, g);
+      let out = g;
+      if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = pan || 0;
+        g.connect(p);
+        out = p;
+        this._track(session, p);
+      }
+      src.connect(flt);
+      flt.connect(g);
+      out.connect(session.bus);
+      src.start(t0);
+      src.stop(t0 + dur + 0.03);
+      this._track(session, src, true);
+      this._track(session, flt);
     }
 
     now() {
@@ -1116,6 +2174,617 @@ img { max-width: 100%; }
   }
 
   window.RelicSound = RelicSound;
+})();
+
+  </script>
+  <script>
+/* RelicAmbient — 全屏 Canvas 2D 氛围层：鎏金星夜 / 羊皮纸微尘
+ * 纯绘制层：只监听窗口尺寸、页面可见性与“减少动态效果”偏好，不处理指针/键盘等 DOM 事件。
+ * 无依赖、无 import/export；所有光点 sprite 与光斑渐变都在初始化时预渲染，不在每帧重建。
+ */
+(function () {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const MAX_DPR = 2;
+  const MAX_METEORS = 3;
+
+  // 双主题调色板：
+  //  gilded   —— 深色底上的金色/暖白星尘 + 少量青绿萤光，外加极慢漂浮的暖金/青绿光斑与偶发流星
+  //  parchment —— 浅色底上的铜金/暖金微尘 + 少量玫瑰金与墨绿纸屑，整体更轻、不出现大面积深色
+  const THEMES = {
+    gilded: {
+      count: 86,
+      flecks: 0,
+      fireflies: 7,
+      roses: 0,
+      inks: 0,
+      starColors: [[255, 208, 122], [255, 236, 196], [255, 224, 154], [255, 216, 140], [255, 240, 214]],
+      fireflyColors: [[108, 226, 186], [84, 204, 170]],
+      roseColors: [],
+      inkColors: [],
+      fleckColors: [],
+      blobColors: [[255, 196, 96], [255, 214, 140], [86, 190, 164]],
+      blobCount: 6,
+      blobAlpha: [0.05, 0.105],
+      blend: 'lighter',
+      meteors: true,
+      dustKind: 'star'
+    },
+    parchment: {
+      count: 84,
+      flecks: 12,
+      fireflies: 0,
+      roses: 8,
+      inks: 6,
+      starColors: [[156, 102, 36], [186, 134, 54], [124, 82, 34], [198, 148, 74]],
+      fireflyColors: [],
+      roseColors: [[186, 122, 108], [206, 148, 130]],
+      inkColors: [[78, 104, 76], [96, 120, 86]],
+      fleckColors: [[150, 96, 34], [176, 118, 50], [170, 106, 92], [74, 100, 72], [112, 72, 34]],
+      blobColors: [[224, 188, 118], [210, 172, 146]],
+      blobCount: 4,
+      blobAlpha: [0.035, 0.07],
+      blend: 'source-over',
+      meteors: false,
+      dustKind: 'dust'
+    }
+  };
+
+  function dotColorsOf(pal) {
+    return pal.starColors.concat(pal.fireflyColors, pal.roseColors, pal.inkColors);
+  }
+
+  function rgba(rgb, a) {
+    return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')';
+  }
+
+  // 小光点 sprite：中心亮核 + 柔和光晕（48×48，径向渐变只在建表时创建一次）
+  function makeDotSprite(doc, rgb) {
+    const size = 48;
+    const c = doc.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, rgba(rgb, 1));
+    grad.addColorStop(0.18, rgba(rgb, 0.92));
+    grad.addColorStop(0.42, rgba(rgb, 0.3));
+    grad.addColorStop(1, rgba(rgb, 0));
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  // 模糊光斑 sprite（128×128）：画的时候被拉大到几百像素，只改 globalAlpha，不逐帧建渐变
+  function makeBlobSprite(doc, rgb) {
+    const size = 128;
+    const c = doc.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, rgba(rgb, 0.55));
+    grad.addColorStop(0.35, rgba(rgb, 0.3));
+    grad.addColorStop(0.7, rgba(rgb, 0.08));
+    grad.addColorStop(1, rgba(rgb, 0));
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  class RelicAmbient {
+    constructor(canvas) {
+      this.canvas = canvas || null;
+      this.ctx = null;
+      try {
+        this.ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+      } catch (err) {
+        this.ctx = null;
+      }
+
+      this.theme = 'gilded';
+      this.palette = THEMES.gilded;
+      this.w = 0;
+      this.h = 0;
+      this.dpr = 1;
+
+      this.started = false;
+      this.reduced = false;
+      this._raf = 0;
+      this._lastFrame = 0;
+      this._time = 0;
+      this._nextMeteorAt = 0;
+
+      this.particles = [];
+      this.blobs = [];
+      this.meteors = [];
+
+      this._sprites = {}; // rgbKey -> 预渲染小光点 canvas
+      this._blobSprites = { gilded: [], parchment: [] };
+      this._mql = null;
+      this._mqlHandler = null;
+
+      this._onFrame = this._frame.bind(this);
+      this._onVisibility = this._handleVisibility.bind(this);
+      this._onResize = this._handleResize.bind(this);
+
+      // prefers-reduced-motion（可能随系统设置变化）
+      if (typeof window.matchMedia === 'function') {
+        try {
+          this._mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+          this.reduced = !!this._mql.matches;
+          const handler = (e) => { this._handleMotionPref(!!(e && e.matches)); };
+          if (this._mql.addEventListener) this._mql.addEventListener('change', handler);
+          else if (this._mql.addListener) this._mql.addListener(handler);
+          this._mqlHandler = handler;
+        } catch (err) {
+          this._mql = null;
+          this._mqlHandler = null;
+        }
+      }
+
+      if (typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', this._onResize, { passive: true });
+        if (window.visualViewport && window.visualViewport.addEventListener) {
+          window.visualViewport.addEventListener('resize', this._onResize, { passive: true });
+        }
+      }
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', this._onVisibility);
+      }
+
+      if (this.ctx) {
+        this._buildSprites();
+        this._measure();
+        this._seed();
+      }
+    }
+
+    /* ---------- 调色与预渲染 ---------- */
+
+    _buildSprites() {
+      const doc = (this.canvas && this.canvas.ownerDocument) || (typeof document !== 'undefined' ? document : null);
+      if (!doc || !doc.createElement) return;
+      try {
+        ['gilded', 'parchment'].forEach((name) => {
+          const pal = THEMES[name];
+          const dots = dotColorsOf(pal);
+          for (const rgb of dots) {
+            const key = rgb.join(',');
+            if (!this._sprites[key]) this._sprites[key] = makeDotSprite(doc, rgb);
+          }
+          this._blobSprites[name] = pal.blobColors.map((rgb) => makeBlobSprite(doc, rgb));
+        });
+      } catch (err) {
+        // 离屏 canvas 不可用时，绘制阶段会退回 arc + 预计算 CSS 颜色，不影响其它功能
+        this._sprites = this._sprites || {};
+      }
+    }
+
+    /* ---------- 尺寸 / DPR ---------- */
+
+    // 读取 canvas 的 CSS 尺寸与设备像素比；DPR 上限 2；clientWidth 为 0 时用窗口尺寸兜底
+    _measure() {
+      const c = this.canvas;
+      const ctx = this.ctx;
+      if (!c || !ctx) return false;
+      let w = c.clientWidth || 0;
+      let h = c.clientHeight || 0;
+      if (!w) w = (typeof window !== 'undefined' && window.innerWidth) || 1;
+      if (!h) h = (typeof window !== 'undefined' && window.innerHeight) || 1;
+      w = Math.max(1, Math.round(w));
+      h = Math.max(1, Math.round(h));
+      const rawDpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+      const dpr = Math.max(1, Math.min(MAX_DPR, rawDpr));
+      const pw = Math.max(1, Math.round(w * dpr));
+      const ph = Math.max(1, Math.round(h * dpr));
+      const changed = this.w !== w || this.h !== h || this.dpr !== dpr || c.width !== pw || c.height !== ph;
+      if (c.width !== pw) c.width = pw;
+      if (c.height !== ph) c.height = ph;
+      this.w = w;
+      this.h = h;
+      this.dpr = dpr;
+      return changed;
+    }
+
+    _handleResize() {
+      if (!this.ctx) return;
+      const changed = this._measure();
+      if (!changed) return;
+      // 粒子与光斑用归一化坐标，尺寸变化时自动铺满新画布；流星是像素坐标，直接清掉避免错位
+      this.meteors.length = 0;
+      if (!this.started) return;
+      this._lastFrame = 0;
+      const hidden = typeof document !== 'undefined' && document.hidden;
+      if (this.reduced || !hidden) this._paint(this._time);
+      this._schedule();
+    }
+
+    /* ---------- 粒子种子 ---------- */
+
+    _seed() {
+      const pal = this.palette;
+      const rnd = Math.random;
+      const pick = (arr) => arr[Math.floor(rnd() * arr.length)] || [255, 255, 255];
+      const parts = [];
+      const f0 = pal.flecks;
+      const f1 = f0 + pal.fireflies;
+      const f2 = f1 + pal.roses;
+      const f3 = f2 + pal.inks;
+      for (let i = 0; i < pal.count; i++) {
+        let kind;
+        if (i < f0) kind = 'fleck';
+        else if (i < f1) kind = 'firefly';
+        else if (i < f2) kind = 'rose';
+        else if (i < f3) kind = 'ink';
+        else kind = pal.dustKind;
+
+        const p = {
+          kind: kind,
+          nx: rnd(),
+          ny: rnd(),
+          phase: rnd() * TAU,
+          tw: 0.35 + rnd() * 1.35,
+          size: 1,
+          alpha: 0.5,
+          vx: (rnd() - 0.5) * 10,
+          vy: (rnd() - 0.5) * 8,
+          glow: 3.4,
+          key: '',
+          css: '',
+          rot: 0,
+          vr: 0,
+          w: 0,
+          h: 0
+        };
+
+        if (kind === 'fleck') {
+          // 纸屑：很小的旋转矩形，带一点角速度
+          const rgb = pick(pal.fleckColors);
+          p.alpha = 0.26 + rnd() * 0.3;
+          p.vx = (rnd() - 0.5) * 13;
+          p.vy = 4 + rnd() * 8;
+          p.w = 2.2 + rnd() * 3.6;
+          p.h = 0.9 + rnd() * 1.0;
+          p.rot = rnd() * TAU;
+          p.vr = (rnd() - 0.5) * 0.7;
+          p.tw = 0.5 + rnd() * 1.1;
+          p.key = rgb.join(',');
+          p.css = 'rgb(' + p.key + ')';
+        } else if (kind === 'firefly') {
+          // 青绿萤光：更慢、更大的脉冲式呼吸
+          const rgb = pick(pal.fireflyColors);
+          p.size = 1.9 + rnd() * 1.3;
+          p.alpha = 0.42 + rnd() * 0.38;
+          p.vx = (rnd() - 0.5) * 9;
+          p.vy = (rnd() - 0.5) * 7;
+          p.tw = 0.45 + rnd() * 0.8;
+          p.glow = 5.2 + rnd() * 1.6;
+          p.key = rgb.join(',');
+        } else if (kind === 'rose' || kind === 'ink') {
+          const rgb = pick(kind === 'rose' ? pal.roseColors : pal.inkColors);
+          p.size = kind === 'rose' ? 0.9 + rnd() * 1.4 : 0.7 + rnd() * 1.1;
+          p.alpha = kind === 'rose' ? 0.3 + rnd() * 0.3 : 0.24 + rnd() * 0.26;
+          p.vx = (rnd() - 0.5) * 11;
+          p.vy = (rnd() - 0.5) * 8;
+          p.glow = 3.5 + rnd() * 1.3;
+          p.key = rgb.join(',');
+        } else {
+          // star（鎏金星尘）/ dust（羊皮纸微尘）
+          const rgb = pick(pal.starColors);
+          p.size = 0.6 + Math.pow(rnd(), 1.8) * 1.7;
+          p.alpha = 0.24 + rnd() * 0.55;
+          p.vx = (rnd() - 0.5) * (pal.meteors ? 8 : 11);
+          p.vy = (rnd() - 0.5) * (pal.meteors ? 7 : 9);
+          p.glow = 3.1 + rnd() * 1.5;
+          p.key = rgb.join(',');
+        }
+        parts.push(p);
+      }
+      this.particles = parts;
+
+      // 极慢漂浮的大光斑：每个主题 4–6 个，远低于文字的对比度
+      const blobs = [];
+      const bsrc = this._blobSprites[this.theme] || [];
+      const base = Math.max(this.w, this.h, 320);
+      for (let i = 0; i < pal.blobCount; i++) {
+        blobs.push({
+          nx: rnd(),
+          ny: rnd(),
+          vx: (rnd() - 0.5) * 3.4,
+          vy: (rnd() - 0.5) * 2.6,
+          size: base * (0.34 + rnd() * 0.34),
+          alpha: pal.blobAlpha[0] + rnd() * (pal.blobAlpha[1] - pal.blobAlpha[0]),
+          phase: rnd() * TAU,
+          pulse: 0.05 + rnd() * 0.09,
+          sprite: bsrc.length ? bsrc[i % bsrc.length] : null
+        });
+      }
+      this.blobs = blobs;
+      this.meteors = [];
+      this._nextMeteorAt = this._time + 1.6 + rnd() * 3.2;
+    }
+
+    /* ---------- 动画循环 ---------- */
+
+    _schedule() {
+      if (this._raf || !this.started || this.reduced || !this.ctx) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
+      this._raf = window.requestAnimationFrame(this._onFrame);
+    }
+
+    _frame(now) {
+      this._raf = 0;
+      if (!this.started || this.reduced) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
+      const ts = typeof now === 'number'
+        ? now
+        : (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+      let dt = this._lastFrame ? (ts - this._lastFrame) / 1000 : 0.016;
+      this._lastFrame = ts;
+      if (!(dt > 0)) dt = 0.016;
+      if (dt > 0.05) dt = 0.05; // 限制单帧步长，切回标签页时不会瞬移
+      this._measure(); // 同时兜住 DPR 变化（只换分辨率、不触发 resize 的场合）
+      this._time += dt;
+      this._step(dt, this._time);
+      this._paint(this._time);
+      this._schedule();
+    }
+
+    _step(dt, t) {
+      const w = this.w;
+      const h = this.h;
+      if (!(w > 0) || !(h > 0)) return;
+      for (const p of this.particles) {
+        p.nx += (p.vx * dt) / w;
+        p.ny += (p.vy * dt) / h;
+        if (p.kind === 'fleck') p.rot += p.vr * dt;
+        if (p.nx < -0.03) p.nx += 1.06;
+        else if (p.nx > 1.03) p.nx -= 1.06;
+        if (p.ny < -0.03) p.ny += 1.06;
+        else if (p.ny > 1.03) p.ny -= 1.06;
+      }
+      for (const b of this.blobs) {
+        b.nx += (b.vx * dt) / w;
+        b.ny += (b.vy * dt) / h;
+        if (b.nx < -0.3) b.nx += 1.6;
+        else if (b.nx > 1.3) b.nx -= 1.6;
+        if (b.ny < -0.3) b.ny += 1.6;
+        else if (b.ny > 1.3) b.ny -= 1.6;
+      }
+      if (this.palette.meteors) {
+        if (t >= this._nextMeteorAt) {
+          this._spawnMeteor();
+          this._nextMeteorAt = t + 3.4 + Math.random() * 5.2;
+        }
+        for (let i = this.meteors.length - 1; i >= 0; i--) {
+          const m = this.meteors[i];
+          m.age += dt;
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          if (m.age >= m.life || m.x < -m.len - 40 || m.x > w + m.len + 40 || m.y > h + 40) {
+            this.meteors.splice(i, 1);
+          }
+        }
+      } else if (this.meteors.length) {
+        this.meteors.length = 0;
+      }
+    }
+
+    _spawnMeteor() {
+      if (!this.palette.meteors || this.meteors.length >= MAX_METEORS) return;
+      const rnd = Math.random;
+      const w = this.w;
+      const h = this.h;
+      const dir = rnd() < 0.5 ? 1 : -1;
+      // 约 22°–42° 斜向下，左右两个方向都可能出现
+      const angle = (dir === 1 ? 0.55 : Math.PI - 0.55) + (rnd() - 0.5) * 0.36;
+      const speed = 470 + rnd() * 330;
+      const len = 120 + rnd() * 130;
+      this.meteors.push({
+        x: dir === 1 ? -len + rnd() * w * 0.5 : w + len - rnd() * w * 0.5,
+        y: -0.05 * h + rnd() * h * 0.36,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        dx: Math.cos(angle),
+        dy: Math.sin(angle),
+        age: 0,
+        life: 0.9 + rnd() * 0.55,
+        len: len,
+        width: 1.1 + rnd() * 0.9
+      });
+    }
+
+    _paint(t) {
+      const ctx = this.ctx;
+      if (!ctx || !this.w || !this.h) return;
+      const w = this.w;
+      const h = this.h;
+      const pal = this.palette;
+
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, w, h);
+
+      // 1) 预渲染的模糊光斑：只改 alpha 与位置，不逐帧建渐变
+      for (const b of this.blobs) {
+        if (!b.sprite) continue;
+        const a = b.alpha * (0.78 + 0.22 * Math.sin(t * b.pulse + b.phase));
+        ctx.globalAlpha = Math.max(0, Math.min(1, a));
+        ctx.drawImage(b.sprite, b.nx * w - b.size / 2, b.ny * h - b.size / 2, b.size, b.size);
+      }
+
+      // 2) 星尘 / 微尘 / 萤光 / 纸屑
+      ctx.globalCompositeOperation = pal.blend;
+      for (const p of this.particles) {
+        const x = p.nx * w;
+        const y = p.ny * h;
+        if (x < -30 || x > w + 30 || y < -30 || y > h + 30) continue;
+        if (p.kind === 'fleck') {
+          const fa = p.alpha * (0.8 + 0.2 * Math.sin(t * p.tw + p.phase));
+          ctx.globalAlpha = Math.max(0, Math.min(1, fa));
+          ctx.fillStyle = p.css;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(p.rot);
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+          continue;
+        }
+        let a = p.alpha * (0.62 + 0.38 * Math.sin(t * p.tw + p.phase));
+        if (p.kind === 'firefly') {
+          const s = 0.5 + 0.5 * Math.sin(t * p.tw + p.phase);
+          a = p.alpha * Math.pow(s, 2.2);
+        }
+        a = Math.max(0, Math.min(1, a));
+        if (a < 0.004) continue;
+        ctx.globalAlpha = a;
+        const spr = this._sprites[p.key];
+        const r = p.size * p.glow;
+        if (spr) {
+          ctx.drawImage(spr, x - r, y - r, r * 2, r * 2);
+        } else {
+          // 退化路径：只用 arc + 颜色，仍然不建渐变
+          ctx.fillStyle = 'rgba(' + p.key + ',' + a.toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(0.5, p.size * 0.7), 0, TAU);
+          ctx.fill();
+        }
+      }
+
+      // 3) 偶发流星：仅鎏金星夜；最多同时 3 条，每条只建 1 个线性渐变
+      if (this.meteors.length) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        for (const m of this.meteors) {
+          const fade = Math.max(0, 1 - m.age / m.life);
+          if (fade <= 0) continue;
+          const reach = m.len * (0.55 + 0.45 * fade);
+          const tx = m.x - m.dx * reach;
+          const ty = m.y - m.dy * reach;
+          const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+          grad.addColorStop(0, 'rgba(255, 246, 220, ' + (0.9 * fade).toFixed(3) + ')');
+          grad.addColorStop(0.3, 'rgba(255, 222, 150, ' + (0.42 * fade).toFixed(3) + ')');
+          grad.addColorStop(1, 'rgba(255, 200, 120, 0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = m.width;
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          const head = this._sprites['255,240,214'];
+          if (head) {
+            ctx.globalAlpha = 0.9 * fade;
+            ctx.drawImage(head, m.x - 9, m.y - 9, 18, 18);
+          }
+        }
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    /* ---------- 对外 API ---------- */
+
+    start() {
+      if (!this.ctx || this.started) return;
+      this.started = true;
+      this._measure();
+      if (!this.particles.length || !this.blobs.length) this._seed();
+      this._lastFrame = 0;
+      if (this.reduced) {
+        // 减少动态效果：只画一帧静态星尘，不启动 rAF
+        this._paint(this._time);
+        return;
+      }
+      this._schedule();
+    }
+
+    stop() {
+      this.started = false;
+      if (this._raf) {
+        try { window.cancelAnimationFrame(this._raf); } catch (err) { /* ignore */ }
+        this._raf = 0;
+      }
+      this._lastFrame = 0;
+      this.meteors.length = 0;
+      const ctx = this.ctx;
+      if (ctx && this.canvas) {
+        try {
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          ctx.restore();
+        } catch (err) { /* ignore */ }
+      }
+    }
+
+    // 接受 'gilded' | 'parchment'；其它值一律回退鎏金星夜。切主题会按新调色重铺粒子并立即重绘。
+    setTheme(theme) {
+      const next = theme === 'parchment' ? 'parchment' : 'gilded';
+      const changed = next !== this.theme;
+      this.theme = next;
+      this.palette = THEMES[next];
+      if (!this.ctx) return this.theme;
+      if (changed || !this.particles.length) {
+        this._measure();
+        this._seed();
+      }
+      if (this.started) {
+        const hidden = typeof document !== 'undefined' && document.hidden;
+        if (this.reduced) {
+          this._paint(this._time);
+        } else if (!hidden) {
+          this._paint(this._time);
+          this._lastFrame = 0;
+          this._schedule();
+        }
+      }
+      return this.theme;
+    }
+
+    /* ---------- 可见性 / 动态偏好 ---------- */
+
+    _handleVisibility() {
+      if (!this.started) return;
+      if (typeof document !== 'undefined' && document.hidden) {
+        // 隐藏时暂停 rAF（粒子位置与时间保留在字段里，回来时接着走）
+        if (this._raf) {
+          try { window.cancelAnimationFrame(this._raf); } catch (err) { /* ignore */ }
+          this._raf = 0;
+        }
+        this._lastFrame = 0;
+        return;
+      }
+      this._lastFrame = 0;
+      if (!this.reduced) this._schedule();
+    }
+
+    _handleMotionPref(reduced) {
+      this.reduced = !!reduced;
+      if (!this.started) return;
+      if (this.reduced) {
+        if (this._raf) {
+          try { window.cancelAnimationFrame(this._raf); } catch (err) { /* ignore */ }
+          this._raf = 0;
+        }
+        this._lastFrame = 0;
+        this._paint(this._time);
+      } else {
+        this._lastFrame = 0;
+        this._schedule();
+      }
+    }
+  }
+
+  window.RelicAmbient = RelicAmbient;
 })();
 
   </script>
@@ -1976,8 +3645,6 @@ img { max-width: 100%; }
     CATS[c.key] = Object.assign({}, c, TASTE[c.key]);
   });
 
-  const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.3 8.7a4.7 4.7 0 0 1 0 6.6"/><path d="M19 6a8.4 8.4 0 0 1 0 12"/></svg>';
-  const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
   const HAPTIC = {
     wild: [18, 35, 45, 30, 65],
     dark: [75, 35, 40, 35, 95],
@@ -1986,6 +3653,13 @@ img { max-width: 100%; }
   };
 
   /* ---------- 状态与持久化 ---------- */
+  const THEMES = { gilded: { name: '鎏金星夜', color: '#07110f' }, parchment: { name: '羊皮纸', color: '#efe3c9' } };
+  const DEFAULT_VOLUME = 0.65;
+  function clampVolume(v) {
+    const n = Number(v);
+    if (!isFinite(n)) return DEFAULT_VOLUME;
+    return Math.min(1, Math.max(0, n));
+  }
   function loadState() {
     let raw = null;
     try {
@@ -1994,9 +3668,15 @@ img { max-width: 100%; }
       raw = null;
     }
     const s = raw && typeof raw === 'object' ? raw : {};
-    const clean = { v: 2, soundOn: s.soundOn !== false };
-    // 旧版本曾把抽到的遗物与历史写入本地存储；现已改为纯可翻阅图鉴，顺手清掉这些旧统计字段
-    if (raw && ('collected' in s || 'history' in s)) {
+    const clean = {
+      v: 3,
+      soundOn: s.soundOn !== false,
+      musicOn: s.musicOn === true,
+      volume: typeof s.volume === 'number' ? clampVolume(s.volume) : DEFAULT_VOLUME,
+      theme: s.theme === 'parchment' ? 'parchment' : 'gilded'
+    };
+    // 升级旧版偏好；同时顺手清掉更早版本遗留的抽到统计字段
+    if (raw && (s.v !== 3 || 'collected' in s || 'history' in s)) {
       try { window.localStorage.setItem(STORE_KEY, JSON.stringify(clean)); } catch (err) { /* ignore */ }
     }
     return clean;
@@ -2004,6 +3684,7 @@ img { max-width: 100%; }
   const state = loadState();
   const ui = {
     dexOpen: false,
+    moodOpen: false,
     revealOpen: false,
     revealOrigin: 'spin',
     revealFromDex: false,
@@ -2012,20 +3693,31 @@ img { max-width: 100%; }
     dexReturnFocus: null,
     dexReturnTile: null,
     dexScroll: 0,
-    revealReturnFocus: null
+    revealReturnFocus: null,
+    moodReturnFocus: null
   };
   const spinState = { active: false, rotation: 0, raf: 0, lastTick: 0, lastIndex: -1 };
 
   function saveState() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, soundOn: state.soundOn }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({
+        v: 3,
+        soundOn: state.soundOn,
+        musicOn: state.musicOn,
+        volume: Math.round(state.volume * 100) / 100,
+        theme: state.theme
+      }));
     } catch (err) { /* 无痕模式 / 存储被禁用时静默降级 */ }
   }
 
   /* ---------- 元素 ---------- */
   const page = $('#page');
+  const moodBtn = $('#moodBtn');
   const dexBtn = $('#dexBtn');
-  const soundBtn = $('#soundBtn');
+  const ambientCanvas = $('#ambientCanvas');
+  const themeColorMeta = $('#themeColorMeta');
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const themeFlash = $('#themeFlash');
   const wheelStage = $('#wheelStage');
   const wheelDisc = $('#wheelDisc');
   const wheelSvg = $('#wheelSvg');
@@ -2067,8 +3759,20 @@ img { max-width: 100%; }
   const dexGrid = $('#dexGrid');
   const toastEl = $('#toast');
 
+  const mood = $('#mood');
+  const moodClose = $('#moodClose');
+  const themeGrid = $('#themeGrid');
+  const themeCards = $$('.theme-card', themeGrid);
+  const sfxSwitch = $('#sfxSwitch');
+  const musicSwitch = $('#musicSwitch');
+  const volumeRange = $('#volumeRange');
+  const volumeOut = $('#volumeOut');
+
   const sound = new window.RelicSound();
   sound.muted = !state.soundOn;
+  sound.volume = state.volume;
+  sound.musicOn = state.musicOn;
+  const ambient = window.RelicAmbient ? new window.RelicAmbient(ambientCanvas) : null;
   const fx = new window.RelicFX(fxCanvas, fxCanvasBack);
 
   /* ---------- 工具 ---------- */
@@ -2256,31 +3960,113 @@ img { max-width: 100%; }
     openDex({ filter: btn.getAttribute('data-taste') || 'all' });
   }
 
-  /* ---------- 声音 ---------- */
-  function syncSoundUI() {
-    soundBtn.innerHTML = state.soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
-    soundBtn.setAttribute('aria-label', state.soundOn ? '关闭音效与震动' : '开启音效与震动（当前已静音）');
-    soundBtn.setAttribute('aria-pressed', String(!state.soundOn));
-    soundBtn.classList.toggle('is-off', !state.soundOn);
-    soundBtn.title = state.soundOn ? '音效与震动：开' : '音效与震动：关';
+  /* ---------- 主题与氛围偏好 ---------- */
+  function syncMoodUI() {
+    themeCards.forEach((card) => card.setAttribute('aria-checked', String(card.getAttribute('data-theme') === state.theme)));
+    sfxSwitch.setAttribute('aria-checked', String(state.soundOn));
+    musicSwitch.setAttribute('aria-checked', String(state.musicOn));
+    const pct = Math.round(state.volume * 100);
+    volumeRange.value = String(pct);
+    volumeRange.style.setProperty('--vol', pct + '%');
+    volumeOut.textContent = pct + '%';
   }
-  function toggleSound() {
+
+  function applyTheme(theme, opts) {
+    opts = opts || {};
+    const next = theme === 'parchment' ? 'parchment' : 'gilded';
+    const changed = document.documentElement.getAttribute('data-theme') !== next;
+    state.theme = next;
+    document.documentElement.setAttribute('data-theme', next);
+    if (themeColorMeta) themeColorMeta.setAttribute('content', THEMES[next].color);
+    if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', next === 'parchment' ? 'light' : 'dark');
+    if (ambient) ambient.setTheme(next);
+    syncMoodUI();
+    if (opts.persist !== false) saveState();
+    if (opts.announce && changed) {
+      themeFlash.classList.remove('is-pulsing');
+      void themeFlash.offsetWidth;
+      themeFlash.classList.add('is-pulsing');
+      if (state.soundOn) {
+        sound.ensure();
+        sound.uiOn();
+      }
+      toast('主题已切换 · ' + THEMES[next].name);
+    }
+  }
+
+  function openMood() {
+    if (ui.revealOpen || ui.moodOpen) return;
+    sound.ensure();
+    if (state.musicOn) sound.startMusic();
+    sound.uiOpen();
+    ui.moodReturnFocus = document.activeElement;
+    ui.moodOpen = true;
+    syncMoodUI();
+    mood.classList.add('is-open');
+    mood.setAttribute('aria-hidden', 'false');
+    syncInert();
+    try { moodClose.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+  }
+
+  function closeMood(opts) {
+    opts = opts || {};
+    if (!ui.moodOpen) return;
+    ui.moodOpen = false;
+    mood.classList.remove('is-open');
+    mood.setAttribute('aria-hidden', 'true');
+    syncInert();
+    if (opts.restoreFocus !== false) {
+      const f = ui.moodReturnFocus;
+      if (f && document.contains(f) && !f.disabled && !f.inert) {
+        try { f.focus({ preventScroll: true }); } catch (err) { moodBtn.focus({ preventScroll: true }); }
+      } else {
+        moodBtn.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function toggleSfx() {
     state.soundOn = !state.soundOn;
     sound.setMuted(!state.soundOn);
     saveState();
     if (state.soundOn) {
       sound.ensure();
       sound.uiOn();
+      if (state.musicOn) sound.startMusic();
     }
-    syncSoundUI();
-    toast(state.soundOn ? '音效与震动已开启' : '已静音');
+    syncMoodUI();
+    toast(state.soundOn ? '音效与震动已开启' : '音效与震动已关闭');
+  }
+
+  function toggleMusic() {
+    state.musicOn = !state.musicOn;
+    saveState();
+    if (state.musicOn) {
+      sound.ensure();
+      sound.setMusicOn(true);
+      toast('氛围配乐已开启 · 原创合成');
+    } else {
+      sound.setMusicOn(false);
+      toast('氛围配乐已关闭');
+    }
+    syncMoodUI();
+  }
+
+  function onVolumeInput() {
+    const v = clampVolume(Number(volumeRange.value) / 100);
+    state.volume = v;
+    sound.setVolume(v);
+    const pct = Math.round(v * 100);
+    volumeRange.style.setProperty('--vol', pct + '%');
+    volumeOut.textContent = pct + '%';
   }
 
   /* ---------- 无障碍 / 焦点 ---------- */
   function syncInert() {
-    const any = ui.dexOpen || ui.revealOpen;
+    const any = ui.dexOpen || ui.revealOpen || ui.moodOpen;
     page.inert = any;
-    dex.inert = !(ui.dexOpen && !ui.revealOpen);
+    dex.inert = !(ui.dexOpen && !ui.revealOpen && !ui.moodOpen);
+    mood.inert = !(ui.moodOpen && !ui.revealOpen);
     reveal.inert = !ui.revealOpen;
     document.documentElement.classList.toggle('is-locked', any);
   }
@@ -2542,6 +4328,7 @@ img { max-width: 100%; }
       syncInert();
     }
     if (ui.dexOpen) closeDex({ restoreFocus: false });
+    if (ui.moodOpen) closeMood({ restoreFocus: false });
     sound.ensure();
     haptic([12]);
 
@@ -2596,7 +4383,7 @@ img { max-width: 100%; }
     sound.spinStop();
     const delay = REDUCED ? 120 : 360;
     setTimeout(() => {
-      if (!spinState.active && !ui.revealOpen && !ui.dexOpen) {
+      if (!spinState.active && !ui.revealOpen && !ui.dexOpen && !ui.moodOpen) {
         openReveal(relic, { origin: 'spin' });
       }
     }, delay);
@@ -2606,7 +4393,7 @@ img { max-width: 100%; }
   function bindEvents() {
     hubBtn.addEventListener('click', () => spin());
     spinBtn.addEventListener('click', () => spin());
-    soundBtn.addEventListener('click', toggleSound);
+    moodBtn.addEventListener('click', openMood);
     dexBtn.addEventListener('click', () => openDex({ filter: ui.dexFilter }));
     dexClose.addEventListener('click', () => closeDex());
     revealClose.addEventListener('click', () => closeReveal('close'));
@@ -2638,6 +4425,39 @@ img { max-width: 100%; }
     });
     // 点击揭晓背景不关闭，避免误触；仅按钮 / Escape 关闭
 
+    moodClose.addEventListener('click', () => closeMood());
+    mood.addEventListener('click', (e) => {
+      if (e.target === mood) closeMood();
+    });
+    themeGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.theme-card');
+      if (!card) return;
+      const next = card.getAttribute('data-theme');
+      if (next && next !== state.theme) applyTheme(next, { announce: true });
+    });
+    themeGrid.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const cur = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.theme-card') : null;
+      const idx = Math.max(0, themeCards.indexOf(cur));
+      const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+      const next = themeCards[(idx + dir + themeCards.length) % themeCards.length];
+      if (!next) return;
+      next.focus();
+      const t = next.getAttribute('data-theme');
+      if (t && t !== state.theme) applyTheme(t, { announce: true });
+    });
+    sfxSwitch.addEventListener('click', toggleSfx);
+    musicSwitch.addEventListener('click', toggleMusic);
+    volumeRange.addEventListener('input', onVolumeInput);
+    volumeRange.addEventListener('change', () => {
+      saveState();
+      if (state.soundOn) {
+        sound.ensure();
+        sound.tick(0.55);
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (ui.revealOpen) {
@@ -2646,18 +4466,23 @@ img { max-width: 100%; }
         } else if (ui.dexOpen) {
           e.preventDefault();
           closeDex();
+        } else if (ui.moodOpen) {
+          e.preventDefault();
+          closeMood();
         }
         return;
       }
       if (e.key === 'Tab') {
         if (ui.revealOpen) trapFocus(e, reveal);
         else if (ui.dexOpen) trapFocus(e, dex);
+        else if (ui.moodOpen) trapFocus(e, mood);
       }
     });
 
     // 第一次任意触摸时顺便唤醒音频上下文（不改变静音设置）
     document.addEventListener('pointerdown', function unlockOnce() {
-      if (state.soundOn) sound.ensure();
+      if (state.soundOn || state.musicOn) sound.ensure();
+      if (state.musicOn) sound.startMusic();
       document.removeEventListener('pointerdown', unlockOnce);
     }, { passive: true });
   }
@@ -2669,7 +4494,10 @@ img { max-width: 100%; }
     buildFrame();
     buildWheel();
     renderDexFilters();
-    syncSoundUI();
+    applyTheme(state.theme, { persist: false });
+    if (ambient) {
+      try { ambient.start(); } catch (err) { /* 氛围画布失败不影响转盘 */ }
+    }
     syncInert();
     bindEvents();
     setTicker('命运在等你转动', null);
@@ -2685,20 +4513,36 @@ img { max-width: 100%; }
           pointer: pointerIndex(spinState.rotation),
           revealOpen: ui.revealOpen,
           dexOpen: ui.dexOpen,
+          moodOpen: ui.moodOpen,
           current: ui.currentReveal ? ui.currentReveal.id : null,
           origin: ui.revealOrigin,
           soundOn: state.soundOn,
+          musicOn: state.musicOn,
+          volume: state.volume,
+          theme: state.theme,
           reduced: REDUCED
         };
       },
       openDex: function (filter) { openDex({ filter: filter || 'all' }); },
       closeDex: function () { closeDex(); },
+      openMood: function () { openMood(); },
+      closeMood: function () { closeMood(); },
+      setTheme: function (theme) { applyTheme(theme, { announce: false }); },
       showRelic: function (idOrName, origin) {
         const r = BY_ID.get(idOrName) || BY_NAME.get(idOrName);
         if (!r) return;
         openReveal(r, { origin: origin === 'spin' ? 'spin' : 'dex' });
       },
-      closeReveal: function (action) { closeReveal(action || 'close'); }
+      closeReveal: function (action) { closeReveal(action || 'close'); },
+      getAudioState: function () {
+        return {
+          hasContext: !!sound.ctx,
+          contextState: sound.ctx ? sound.ctx.state : 'none',
+          musicPlaying: !!sound.musicPlaying,
+          sfxMuted: !!sound.muted,
+          volume: sound.volume
+        };
+      }
     };
 
     // PWA：HTTPS 或本机调试地址下注册 Service Worker，首次访问后即可离线打开

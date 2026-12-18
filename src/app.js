@@ -32,8 +32,6 @@
     CATS[c.key] = Object.assign({}, c, TASTE[c.key]);
   });
 
-  const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.3 8.7a4.7 4.7 0 0 1 0 6.6"/><path d="M19 6a8.4 8.4 0 0 1 0 12"/></svg>';
-  const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
   const HAPTIC = {
     wild: [18, 35, 45, 30, 65],
     dark: [75, 35, 40, 35, 95],
@@ -42,6 +40,13 @@
   };
 
   /* ---------- 状态与持久化 ---------- */
+  const THEMES = { gilded: { name: '鎏金星夜', color: '#07110f' }, parchment: { name: '羊皮纸', color: '#efe3c9' } };
+  const DEFAULT_VOLUME = 0.65;
+  function clampVolume(v) {
+    const n = Number(v);
+    if (!isFinite(n)) return DEFAULT_VOLUME;
+    return Math.min(1, Math.max(0, n));
+  }
   function loadState() {
     let raw = null;
     try {
@@ -50,9 +55,15 @@
       raw = null;
     }
     const s = raw && typeof raw === 'object' ? raw : {};
-    const clean = { v: 2, soundOn: s.soundOn !== false };
-    // 旧版本曾把抽到的遗物与历史写入本地存储；现已改为纯可翻阅图鉴，顺手清掉这些旧统计字段
-    if (raw && ('collected' in s || 'history' in s)) {
+    const clean = {
+      v: 3,
+      soundOn: s.soundOn !== false,
+      musicOn: s.musicOn === true,
+      volume: typeof s.volume === 'number' ? clampVolume(s.volume) : DEFAULT_VOLUME,
+      theme: s.theme === 'parchment' ? 'parchment' : 'gilded'
+    };
+    // 升级旧版偏好；同时顺手清掉更早版本遗留的抽到统计字段
+    if (raw && (s.v !== 3 || 'collected' in s || 'history' in s)) {
       try { window.localStorage.setItem(STORE_KEY, JSON.stringify(clean)); } catch (err) { /* ignore */ }
     }
     return clean;
@@ -60,6 +71,7 @@
   const state = loadState();
   const ui = {
     dexOpen: false,
+    moodOpen: false,
     revealOpen: false,
     revealOrigin: 'spin',
     revealFromDex: false,
@@ -68,20 +80,31 @@
     dexReturnFocus: null,
     dexReturnTile: null,
     dexScroll: 0,
-    revealReturnFocus: null
+    revealReturnFocus: null,
+    moodReturnFocus: null
   };
   const spinState = { active: false, rotation: 0, raf: 0, lastTick: 0, lastIndex: -1 };
 
   function saveState() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, soundOn: state.soundOn }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({
+        v: 3,
+        soundOn: state.soundOn,
+        musicOn: state.musicOn,
+        volume: Math.round(state.volume * 100) / 100,
+        theme: state.theme
+      }));
     } catch (err) { /* 无痕模式 / 存储被禁用时静默降级 */ }
   }
 
   /* ---------- 元素 ---------- */
   const page = $('#page');
+  const moodBtn = $('#moodBtn');
   const dexBtn = $('#dexBtn');
-  const soundBtn = $('#soundBtn');
+  const ambientCanvas = $('#ambientCanvas');
+  const themeColorMeta = $('#themeColorMeta');
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const themeFlash = $('#themeFlash');
   const wheelStage = $('#wheelStage');
   const wheelDisc = $('#wheelDisc');
   const wheelSvg = $('#wheelSvg');
@@ -123,8 +146,20 @@
   const dexGrid = $('#dexGrid');
   const toastEl = $('#toast');
 
+  const mood = $('#mood');
+  const moodClose = $('#moodClose');
+  const themeGrid = $('#themeGrid');
+  const themeCards = $$('.theme-card', themeGrid);
+  const sfxSwitch = $('#sfxSwitch');
+  const musicSwitch = $('#musicSwitch');
+  const volumeRange = $('#volumeRange');
+  const volumeOut = $('#volumeOut');
+
   const sound = new window.RelicSound();
   sound.muted = !state.soundOn;
+  sound.volume = state.volume;
+  sound.musicOn = state.musicOn;
+  const ambient = window.RelicAmbient ? new window.RelicAmbient(ambientCanvas) : null;
   const fx = new window.RelicFX(fxCanvas, fxCanvasBack);
 
   /* ---------- 工具 ---------- */
@@ -312,31 +347,113 @@
     openDex({ filter: btn.getAttribute('data-taste') || 'all' });
   }
 
-  /* ---------- 声音 ---------- */
-  function syncSoundUI() {
-    soundBtn.innerHTML = state.soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
-    soundBtn.setAttribute('aria-label', state.soundOn ? '关闭音效与震动' : '开启音效与震动（当前已静音）');
-    soundBtn.setAttribute('aria-pressed', String(!state.soundOn));
-    soundBtn.classList.toggle('is-off', !state.soundOn);
-    soundBtn.title = state.soundOn ? '音效与震动：开' : '音效与震动：关';
+  /* ---------- 主题与氛围偏好 ---------- */
+  function syncMoodUI() {
+    themeCards.forEach((card) => card.setAttribute('aria-checked', String(card.getAttribute('data-theme') === state.theme)));
+    sfxSwitch.setAttribute('aria-checked', String(state.soundOn));
+    musicSwitch.setAttribute('aria-checked', String(state.musicOn));
+    const pct = Math.round(state.volume * 100);
+    volumeRange.value = String(pct);
+    volumeRange.style.setProperty('--vol', pct + '%');
+    volumeOut.textContent = pct + '%';
   }
-  function toggleSound() {
+
+  function applyTheme(theme, opts) {
+    opts = opts || {};
+    const next = theme === 'parchment' ? 'parchment' : 'gilded';
+    const changed = document.documentElement.getAttribute('data-theme') !== next;
+    state.theme = next;
+    document.documentElement.setAttribute('data-theme', next);
+    if (themeColorMeta) themeColorMeta.setAttribute('content', THEMES[next].color);
+    if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', next === 'parchment' ? 'light' : 'dark');
+    if (ambient) ambient.setTheme(next);
+    syncMoodUI();
+    if (opts.persist !== false) saveState();
+    if (opts.announce && changed) {
+      themeFlash.classList.remove('is-pulsing');
+      void themeFlash.offsetWidth;
+      themeFlash.classList.add('is-pulsing');
+      if (state.soundOn) {
+        sound.ensure();
+        sound.uiOn();
+      }
+      toast('主题已切换 · ' + THEMES[next].name);
+    }
+  }
+
+  function openMood() {
+    if (ui.revealOpen || ui.moodOpen) return;
+    sound.ensure();
+    if (state.musicOn) sound.startMusic();
+    sound.uiOpen();
+    ui.moodReturnFocus = document.activeElement;
+    ui.moodOpen = true;
+    syncMoodUI();
+    mood.classList.add('is-open');
+    mood.setAttribute('aria-hidden', 'false');
+    syncInert();
+    try { moodClose.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+  }
+
+  function closeMood(opts) {
+    opts = opts || {};
+    if (!ui.moodOpen) return;
+    ui.moodOpen = false;
+    mood.classList.remove('is-open');
+    mood.setAttribute('aria-hidden', 'true');
+    syncInert();
+    if (opts.restoreFocus !== false) {
+      const f = ui.moodReturnFocus;
+      if (f && document.contains(f) && !f.disabled && !f.inert) {
+        try { f.focus({ preventScroll: true }); } catch (err) { moodBtn.focus({ preventScroll: true }); }
+      } else {
+        moodBtn.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function toggleSfx() {
     state.soundOn = !state.soundOn;
     sound.setMuted(!state.soundOn);
     saveState();
     if (state.soundOn) {
       sound.ensure();
       sound.uiOn();
+      if (state.musicOn) sound.startMusic();
     }
-    syncSoundUI();
-    toast(state.soundOn ? '音效与震动已开启' : '已静音');
+    syncMoodUI();
+    toast(state.soundOn ? '音效与震动已开启' : '音效与震动已关闭');
+  }
+
+  function toggleMusic() {
+    state.musicOn = !state.musicOn;
+    saveState();
+    if (state.musicOn) {
+      sound.ensure();
+      sound.setMusicOn(true);
+      toast('氛围配乐已开启 · 原创合成');
+    } else {
+      sound.setMusicOn(false);
+      toast('氛围配乐已关闭');
+    }
+    syncMoodUI();
+  }
+
+  function onVolumeInput() {
+    const v = clampVolume(Number(volumeRange.value) / 100);
+    state.volume = v;
+    sound.setVolume(v);
+    const pct = Math.round(v * 100);
+    volumeRange.style.setProperty('--vol', pct + '%');
+    volumeOut.textContent = pct + '%';
   }
 
   /* ---------- 无障碍 / 焦点 ---------- */
   function syncInert() {
-    const any = ui.dexOpen || ui.revealOpen;
+    const any = ui.dexOpen || ui.revealOpen || ui.moodOpen;
     page.inert = any;
-    dex.inert = !(ui.dexOpen && !ui.revealOpen);
+    dex.inert = !(ui.dexOpen && !ui.revealOpen && !ui.moodOpen);
+    mood.inert = !(ui.moodOpen && !ui.revealOpen);
     reveal.inert = !ui.revealOpen;
     document.documentElement.classList.toggle('is-locked', any);
   }
@@ -598,6 +715,7 @@
       syncInert();
     }
     if (ui.dexOpen) closeDex({ restoreFocus: false });
+    if (ui.moodOpen) closeMood({ restoreFocus: false });
     sound.ensure();
     haptic([12]);
 
@@ -652,7 +770,7 @@
     sound.spinStop();
     const delay = REDUCED ? 120 : 360;
     setTimeout(() => {
-      if (!spinState.active && !ui.revealOpen && !ui.dexOpen) {
+      if (!spinState.active && !ui.revealOpen && !ui.dexOpen && !ui.moodOpen) {
         openReveal(relic, { origin: 'spin' });
       }
     }, delay);
@@ -662,7 +780,7 @@
   function bindEvents() {
     hubBtn.addEventListener('click', () => spin());
     spinBtn.addEventListener('click', () => spin());
-    soundBtn.addEventListener('click', toggleSound);
+    moodBtn.addEventListener('click', openMood);
     dexBtn.addEventListener('click', () => openDex({ filter: ui.dexFilter }));
     dexClose.addEventListener('click', () => closeDex());
     revealClose.addEventListener('click', () => closeReveal('close'));
@@ -694,6 +812,39 @@
     });
     // 点击揭晓背景不关闭，避免误触；仅按钮 / Escape 关闭
 
+    moodClose.addEventListener('click', () => closeMood());
+    mood.addEventListener('click', (e) => {
+      if (e.target === mood) closeMood();
+    });
+    themeGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.theme-card');
+      if (!card) return;
+      const next = card.getAttribute('data-theme');
+      if (next && next !== state.theme) applyTheme(next, { announce: true });
+    });
+    themeGrid.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const cur = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.theme-card') : null;
+      const idx = Math.max(0, themeCards.indexOf(cur));
+      const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+      const next = themeCards[(idx + dir + themeCards.length) % themeCards.length];
+      if (!next) return;
+      next.focus();
+      const t = next.getAttribute('data-theme');
+      if (t && t !== state.theme) applyTheme(t, { announce: true });
+    });
+    sfxSwitch.addEventListener('click', toggleSfx);
+    musicSwitch.addEventListener('click', toggleMusic);
+    volumeRange.addEventListener('input', onVolumeInput);
+    volumeRange.addEventListener('change', () => {
+      saveState();
+      if (state.soundOn) {
+        sound.ensure();
+        sound.tick(0.55);
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (ui.revealOpen) {
@@ -702,18 +853,23 @@
         } else if (ui.dexOpen) {
           e.preventDefault();
           closeDex();
+        } else if (ui.moodOpen) {
+          e.preventDefault();
+          closeMood();
         }
         return;
       }
       if (e.key === 'Tab') {
         if (ui.revealOpen) trapFocus(e, reveal);
         else if (ui.dexOpen) trapFocus(e, dex);
+        else if (ui.moodOpen) trapFocus(e, mood);
       }
     });
 
     // 第一次任意触摸时顺便唤醒音频上下文（不改变静音设置）
     document.addEventListener('pointerdown', function unlockOnce() {
-      if (state.soundOn) sound.ensure();
+      if (state.soundOn || state.musicOn) sound.ensure();
+      if (state.musicOn) sound.startMusic();
       document.removeEventListener('pointerdown', unlockOnce);
     }, { passive: true });
   }
@@ -725,7 +881,10 @@
     buildFrame();
     buildWheel();
     renderDexFilters();
-    syncSoundUI();
+    applyTheme(state.theme, { persist: false });
+    if (ambient) {
+      try { ambient.start(); } catch (err) { /* 氛围画布失败不影响转盘 */ }
+    }
     syncInert();
     bindEvents();
     setTicker('命运在等你转动', null);
@@ -741,20 +900,36 @@
           pointer: pointerIndex(spinState.rotation),
           revealOpen: ui.revealOpen,
           dexOpen: ui.dexOpen,
+          moodOpen: ui.moodOpen,
           current: ui.currentReveal ? ui.currentReveal.id : null,
           origin: ui.revealOrigin,
           soundOn: state.soundOn,
+          musicOn: state.musicOn,
+          volume: state.volume,
+          theme: state.theme,
           reduced: REDUCED
         };
       },
       openDex: function (filter) { openDex({ filter: filter || 'all' }); },
       closeDex: function () { closeDex(); },
+      openMood: function () { openMood(); },
+      closeMood: function () { closeMood(); },
+      setTheme: function (theme) { applyTheme(theme, { announce: false }); },
       showRelic: function (idOrName, origin) {
         const r = BY_ID.get(idOrName) || BY_NAME.get(idOrName);
         if (!r) return;
         openReveal(r, { origin: origin === 'spin' ? 'spin' : 'dex' });
       },
-      closeReveal: function (action) { closeReveal(action || 'close'); }
+      closeReveal: function (action) { closeReveal(action || 'close'); },
+      getAudioState: function () {
+        return {
+          hasContext: !!sound.ctx,
+          contextState: sound.ctx ? sound.ctx.state : 'none',
+          musicPlaying: !!sound.musicPlaying,
+          sfxMuted: !!sound.muted,
+          volume: sound.volume
+        };
+      }
     };
 
     // PWA：HTTPS 或本机调试地址下注册 Service Worker，首次访问后即可离线打开

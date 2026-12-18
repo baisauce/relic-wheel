@@ -14,7 +14,8 @@ function check(cond, msg, extra) {
 
 const BANNED_WORDS = '已抽到|未抽到|最近抽到|重置图鉴|已收入图鉴|新收录|已收录';
 const BANNED = new RegExp(BANNED_WORDS);
-const STATE_KEYS = ['spinning', 'rotation', 'pointer', 'revealOpen', 'dexOpen', 'current', 'origin', 'soundOn', 'reduced'];
+const STATE_KEYS = ['spinning', 'rotation', 'pointer', 'revealOpen', 'dexOpen', 'moodOpen', 'current', 'origin', 'soundOn', 'musicOn', 'volume', 'theme', 'reduced'];
+const PREF_KEYS = ['v', 'soundOn', 'musicOn', 'volume', 'theme'];
 const OLD_UI_PROBE = `(() => ({
   bannedCopy: new RegExp(${JSON.stringify(BANNED_WORDS)}).test(document.body.textContent),
   recentEls: document.querySelectorAll('[id*="recent"], [class*="recent"]').length,
@@ -35,7 +36,11 @@ function storeClean(s) {
   if (!s || s.parseError) return false;
   if (s.raw === null) return true;
   if (!s.val || typeof s.val !== 'object') return false;
-  return s.val.v === 2 && Object.keys(s.val).every((k) => k === 'v' || k === 'soundOn');
+  return s.val.v === 3 &&
+    Object.keys(s.val).slice().sort().join(',') === PREF_KEYS.slice().sort().join(',') &&
+    typeof s.val.soundOn === 'boolean' && typeof s.val.musicOn === 'boolean' &&
+    typeof s.val.volume === 'number' && s.val.volume >= 0 && s.val.volume <= 1 &&
+    (s.val.theme === 'gilded' || s.val.theme === 'parchment');
 }
 
 const browser = await launchEdge({ port: 9336 });
@@ -61,7 +66,8 @@ try {
       n: window.relicWheel.relics.length,
       width: innerWidth,
       scroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
-      soundLabel: document.getElementById('soundBtn').getAttribute('aria-label'),
+      moodLabel: document.getElementById('moodBtn').getAttribute('aria-label'),
+      themeAttr: document.documentElement.getAttribute('data-theme'),
       stateKeys: Object.keys(s),
       hasResetAll: typeof window.relicWheel.resetAll !== 'undefined',
       oldUi: ${OLD_UI_PROBE},
@@ -74,11 +80,20 @@ try {
   check(boot.brand === '尖塔遗赠' && boot.brandEn === 'SPIRE BEQUEST', 'header brand is 尖塔遗赠 / SPIRE BEQUEST', { brand: boot.brand, en: boot.brandEn });
   check(boot.h1text.replace(/\s+/g, '') === '今晚的尖塔遗赠', 'h1 reads 今晚的 / 尖塔遗赠', boot.h1text);
   check(boot.n === 31, '31 relics registered', boot.n);
-  check(boot.s.spinning === false && boot.s.revealOpen === false && boot.s.dexOpen === false && boot.s.current === null && boot.s.soundOn === true, 'clean initial state', boot.s);
+  check(boot.s.spinning === false && boot.s.revealOpen === false && boot.s.dexOpen === false && boot.s.moodOpen === false && boot.s.current === null && boot.s.soundOn === true && boot.s.musicOn === false && Math.abs(boot.s.volume - 0.65) < 1e-9 && boot.s.theme === 'gilded' && boot.themeAttr === 'gilded', 'clean initial state with default gilded theme, SFX on, music off, volume 65%', boot.s);
+  check(boot.moodLabel === '打开氛围与主题设置', 'topbar mood button has a descriptive aria-label', boot.moodLabel);
   check(boot.stateKeys.slice().sort().join(',') === STATE_KEYS.slice().sort().join(',') && !('collected' in boot.s) && !('history' in boot.s) && boot.hasResetAll === false, 'getState exposes the new stat-free API (no collected / history / resetAll)', { keys: boot.stateKeys, hasResetAll: boot.hasResetAll });
   check(boot.width === 390 && boot.scroll[0] === 390, 'no horizontal overflow on 390px mobile', boot.scroll);
   check(!boot.oldUi.bannedCopy && boot.oldUi.recentEls === 0 && boot.oldUi.oldIds === 0 && boot.oldUi.stateEls === 0 && boot.oldUi.owned === 0 && boot.oldUi.lockedCards === 0 && boot.oldUi.hasResetAll === false, 'old collection UI, counters and copy are gone from the landing screen', boot.oldUi);
   check(storeClean(boot.store) && boot.store.raw === null, 'localStorage starts empty', boot.store);
+
+  // 0) Migrate a legacy v2 preference object: keep soundOn, add defaults, drop any leftover stats.
+  await cdp.eval(`localStorage.setItem('relic-wheel:v1', JSON.stringify({ v: 2, soundOn: false, collected: ['032-bread'], history: ['032-bread'] }))`);
+  await cdp.reload(500);
+  const migrated = await cdp.eval(`({ s: window.relicWheel.getState(), store: ${STORE_PROBE} })`);
+  check(migrated.s.soundOn === false && migrated.s.musicOn === false && Math.abs(migrated.s.volume - 0.65) < 1e-9 && migrated.s.theme === 'gilded' && storeClean(migrated.store) && migrated.store.val && migrated.store.val.soundOn === false && !('collected' in migrated.store.val) && !('history' in migrated.store.val), 'legacy v2 preferences migrate to v3 with defaults and no leftover stats', migrated);
+  await cdp.eval(`localStorage.removeItem('relic-wheel:v1')`);
+  await cdp.reload(500);
 
   const manifest = await cdp.eval(`(async () => {
     try { const res = await fetch('./manifest.webmanifest'); const j = await res.json(); return { ok: res.ok, name: j.name, short: j.short_name }; }
@@ -277,22 +292,100 @@ try {
   await sleep(220);
   check(!(await cdp.eval('window.relicWheel.getState().revealOpen')), 'Escape closes the reveal');
 
-  // 6) Reload + sound preference persistence; storage only ever holds {v:2, soundOn}.
+  // 6) Reload + theme / mood / SFX / music / volume preferences.
   await cdp.reload(600);
   const reloaded = await cdp.eval(`({ s: window.relicWheel.getState(), store: ${STORE_PROBE} })`);
-  check(!reloaded.s.revealOpen && !reloaded.s.dexOpen && reloaded.s.current === null && storeClean(reloaded.store), 'reload returns to a clean archive landing state with stat-free storage', reloaded);
+  check(!reloaded.s.revealOpen && !reloaded.s.dexOpen && !reloaded.s.moodOpen && reloaded.s.current === null && storeClean(reloaded.store), 'reload returns to a clean archive landing state with stat-free storage', reloaded);
 
-  await cdp.eval(`document.getElementById('soundBtn').click()`);
-  await sleep(120);
-  const muted = await cdp.eval(`(() => ({ s: window.relicWheel.getState(), pressed: document.getElementById('soundBtn').getAttribute('aria-pressed'), label: document.getElementById('soundBtn').getAttribute('aria-label'), store: ${STORE_PROBE}, toast: document.getElementById('toast').textContent }))()`);
-  check(muted.s.soundOn === false && muted.pressed === 'true' && muted.label.includes('已静音') && muted.toast === '已静音' && muted.store.val && muted.store.val.v === 2 && muted.store.val.soundOn === false && Object.keys(muted.store.val).sort().join(',') === 'soundOn,v', 'sound button mutes, toasts 已静音 and persists exactly {v:2, soundOn:false}', muted);
+  // Open the mood panel from the 氛围 pill (focus it first so we can verify focus restoration).
+  await cdp.eval(`document.getElementById('moodBtn').focus(); document.getElementById('moodBtn').click()`);
+  await sleep(220);
+  const mood = await cdp.eval(`(() => {
+    const s = window.relicWheel.getState();
+    const m = document.getElementById('mood');
+    return {
+      s, hidden: m.getAttribute('aria-hidden'), pageInert: document.getElementById('page').inert, moodInert: m.inert,
+      active: document.activeElement && document.activeElement.id,
+      cards: Array.from(document.querySelectorAll('.theme-card')).map((c) => [c.getAttribute('data-theme'), c.getAttribute('aria-checked')]),
+      switches: [document.getElementById('sfxSwitch').getAttribute('aria-checked'), document.getElementById('musicSwitch').getAttribute('aria-checked')],
+      volume: document.getElementById('volumeRange').value, out: document.getElementById('volumeOut').textContent,
+      columns: getComputedStyle(document.getElementById('themeGrid')).gridTemplateColumns.split(' ').length
+    };
+  })()`);
+  check(mood.s.moodOpen && mood.hidden === 'false' && mood.pageInert === true && mood.moodInert === false && mood.active === 'moodClose' && mood.columns === 2 &&
+    mood.cards.length === 2 && mood.cards.some((c) => c[0] === 'gilded' && c[1] === 'true') && mood.cards.some((c) => c[0] === 'parchment' && c[1] === 'false') &&
+    mood.switches[0] === 'true' && mood.switches[1] === 'false' && mood.volume === '65' && mood.out === '65%',
+    '氛围 panel opens from the topbar with focus on close: two theme cards, gilded selected, SFX on, music off, volume 65%', mood);
+
+  // Switch to parchment; verify immediate theme effect and persistence.
+  await cdp.eval(`document.querySelector('.theme-card[data-theme="parchment"]').click()`);
+  await sleep(250);
+  const parch = await cdp.eval(`({
+    s: window.relicWheel.getState(), attr: document.documentElement.getAttribute('data-theme'),
+    meta: document.getElementById('themeColorMeta').content, scheme: document.querySelector('meta[name="color-scheme"]').content,
+    stored: ${STORE_PROBE}, bodyBg: getComputedStyle(document.body).backgroundColor,
+    titleBg: getComputedStyle(document.querySelector('.title-big')).backgroundImage,
+    checked: Array.from(document.querySelectorAll('.theme-card')).filter((c) => c.getAttribute('aria-checked') === 'true').map((c) => c.getAttribute('data-theme')),
+    flash: document.getElementById('themeFlash').classList.contains('is-pulsing')
+  })`);
+  check(parch.s.theme === 'parchment' && parch.attr === 'parchment' && parch.meta === '#efe3c9' && parch.scheme === 'light' &&
+    parch.stored.val && parch.stored.val.theme === 'parchment' && storeClean(parch.stored) &&
+    parch.bodyBg === 'rgb(239, 227, 201)' && parch.titleBg.includes('75, 49, 19') && !parch.titleBg.includes('255, 247, 230') &&
+    parch.checked.length === 1 && parch.checked[0] === 'parchment' && parch.flash,
+    'switching to 羊皮纸 immediately recolours the page (body + title), updates meta/color-scheme, flashes and persists theme:parchment', parch);
+
   await cdp.reload(600);
-  const stillMuted = await cdp.eval(`({ s: window.relicWheel.getState(), pressed: document.getElementById('soundBtn').getAttribute('aria-pressed'), store: ${STORE_PROBE} })`);
-  check(stillMuted.s.soundOn === false && stillMuted.pressed === 'true' && stillMuted.store.val && stillMuted.store.val.v === 2 && stillMuted.store.val.soundOn === false && Object.keys(stillMuted.store.val).sort().join(',') === 'soundOn,v', 'muted preference persists after reload', stillMuted);
-  await cdp.eval(`document.getElementById('soundBtn').click()`);
-  await sleep(120);
-  const unmuted = await cdp.eval(`({ s: window.relicWheel.getState(), pressed: document.getElementById('soundBtn').getAttribute('aria-pressed'), store: ${STORE_PROBE} })`);
-  check(unmuted.s.soundOn === true && unmuted.pressed === 'false' && unmuted.store.val && unmuted.store.val.v === 2 && unmuted.store.val.soundOn === true && Object.keys(unmuted.store.val).sort().join(',') === 'soundOn,v', 'sound button unmutes and still stores only {v:2, soundOn}', unmuted);
+  const parchReload = await cdp.eval(`({ s: window.relicWheel.getState(), attr: document.documentElement.getAttribute('data-theme'), meta: document.getElementById('themeColorMeta').content, scheme: document.querySelector('meta[name="color-scheme"]').content, bodyBg: getComputedStyle(document.body).backgroundColor })`);
+  check(parchReload.s.theme === 'parchment' && parchReload.attr === 'parchment' && parchReload.meta === '#efe3c9' && parchReload.scheme === 'light' && parchReload.bodyBg === 'rgb(239, 227, 201)', 'parchment theme persists across reload via the pre-paint bootstrap', parchReload);
+
+  // Open 氛围 again and use the keyboard radio-group arrows to switch back to gilded.
+  await cdp.eval(`document.getElementById('moodBtn').focus(); document.getElementById('moodBtn').click()`);
+  await sleep(200);
+  await cdp.eval(`document.querySelector('.theme-card[data-theme="parchment"]').focus()`);
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+  await sleep(180);
+  const keyTheme = await cdp.eval(`({ s: window.relicWheel.getState(), attr: document.documentElement.getAttribute('data-theme'), focused: document.activeElement && document.activeElement.getAttribute('data-theme'), checked: document.querySelector('.theme-card[aria-checked="true"]').getAttribute('data-theme') })`);
+  check(keyTheme.s.theme === 'gilded' && keyTheme.attr === 'gilded' && keyTheme.focused === 'gilded' && keyTheme.checked === 'gilded', 'ArrowLeft on the theme radiogroup switches back to 鎏金星夜 and keeps focus on that card', keyTheme);
+
+  // Music on; SFX off should leave BGM on.
+  await cdp.eval(`document.getElementById('musicSwitch').click()`);
+  await sleep(300);
+  const musicOn = await cdp.eval(`({ s: window.relicWheel.getState(), sfx: document.getElementById('sfxSwitch').getAttribute('aria-checked'), music: document.getElementById('musicSwitch').getAttribute('aria-checked'), store: ${STORE_PROBE}, toast: document.getElementById('toast').textContent, audioSupported: !!(window.AudioContext || window.webkitAudioContext), audio: window.relicWheel.getAudioState() })`);
+  check(musicOn.s.musicOn === true && musicOn.music === 'true' && musicOn.sfx === 'true' && musicOn.store.val.musicOn === true && storeClean(musicOn.store) && musicOn.toast.includes('原创合成') && musicOn.audioSupported && musicOn.audio.hasContext && musicOn.audio.musicPlaying && musicOn.audio.contextState === 'running', '氛围配乐 switch starts the original synthetic BGM (AudioContext running, musicPlaying true) and persists musicOn:true', musicOn);
+
+  await cdp.eval(`document.getElementById('sfxSwitch').click()`);
+  await sleep(160);
+  const sfxOff = await cdp.eval(`({ s: window.relicWheel.getState(), sfx: document.getElementById('sfxSwitch').getAttribute('aria-checked'), music: document.getElementById('musicSwitch').getAttribute('aria-checked'), store: ${STORE_PROBE}, toast: document.getElementById('toast').textContent, audio: window.relicWheel.getAudioState() })`);
+  check(sfxOff.s.soundOn === false && sfxOff.s.musicOn === true && sfxOff.sfx === 'false' && sfxOff.music === 'true' && sfxOff.store.val.soundOn === false && sfxOff.store.val.musicOn === true && storeClean(sfxOff.store) && sfxOff.audio.musicPlaying === true && sfxOff.audio.sfxMuted === true, '音效与震动 switch only mutes SFX/haptics and leaves the BGM playing', sfxOff);
+  await cdp.eval(`document.getElementById('sfxSwitch').click()`);
+  await sleep(160);
+
+  // Volume slider → 35%.
+  await cdp.eval(`(() => { const r = document.getElementById('volumeRange'); r.value = '35'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await sleep(160);
+  const vol = await cdp.eval(`({ s: window.relicWheel.getState(), out: document.getElementById('volumeOut').textContent, track: document.getElementById('volumeRange').style.getPropertyValue('--vol'), store: ${STORE_PROBE} })`);
+  check(Math.abs(vol.s.volume - 0.35) < 1e-9 && vol.out === '35%' && vol.track === '35%' && vol.store.val.volume === 0.35 && storeClean(vol.store), 'volume slider updates state, readout and persisted volume (0.35)', vol);
+
+  // Music off, close 氛围 with the X → focus returns to 氛围 pill, storage has exactly the v3 keys.
+  await cdp.eval(`document.getElementById('musicSwitch').click()`);
+  await sleep(170);
+  await cdp.eval(`document.getElementById('moodClose').click()`);
+  await sleep(280);
+  const moodClosed = await cdp.eval(`({ s: window.relicWheel.getState(), hidden: document.getElementById('mood').getAttribute('aria-hidden'), pageInert: document.getElementById('page').inert, active: document.activeElement && document.activeElement.id, store: ${STORE_PROBE}, audio: window.relicWheel.getAudioState() })`);
+  check(!moodClosed.s.moodOpen && moodClosed.hidden === 'true' && moodClosed.pageInert === false && moodClosed.active === 'moodBtn' && storeClean(moodClosed.store) && moodClosed.store.val && moodClosed.store.val.v === 3 && moodClosed.store.val.musicOn === false && moodClosed.store.val.soundOn === true && Math.abs(moodClosed.store.val.volume - 0.35) < 1e-9 && moodClosed.store.val.theme === 'gilded' && moodClosed.audio.musicPlaying === false, 'closing 氛围 stops BGM, restores focus and persists exactly {v:3, soundOn, musicOn, volume, theme}', moodClosed);
+
+  await cdp.reload(600);
+  const prefsReload = await cdp.eval(`({ s: window.relicWheel.getState(), store: ${STORE_PROBE}, attr: document.documentElement.getAttribute('data-theme'), active: document.activeElement && document.activeElement.id })`);
+  check(prefsReload.s.theme === 'gilded' && prefsReload.attr === 'gilded' && prefsReload.s.musicOn === false && prefsReload.s.soundOn === true && Math.abs(prefsReload.s.volume - 0.35) < 1e-9 && prefsReload.store.val && prefsReload.store.val.volume === 0.35 && storeClean(prefsReload.store), 'theme / SFX / music / volume preferences persist after reload', prefsReload);
+
+  // Escape closes 氛围 and returns focus to its trigger.
+  await cdp.eval(`document.getElementById('moodBtn').focus(); document.getElementById('moodBtn').click()`);
+  await sleep(200);
+  await pressEscape();
+  await sleep(220);
+  const escMood = await cdp.eval(`({ s: window.relicWheel.getState(), hidden: document.getElementById('mood').getAttribute('aria-hidden'), active: document.activeElement && document.activeElement.id, pageInert: document.getElementById('page').inert })`);
+  check(!escMood.s.moodOpen && escMood.hidden === 'true' && escMood.active === 'moodBtn' && escMood.pageInert === false, 'Escape closes 氛围 and restores focus to the 氛围 button', escMood);
 
   // 7) Service worker + offline reload (network off, HTTP cache disabled).
   const sw = await cdp.eval(`(async () => {
