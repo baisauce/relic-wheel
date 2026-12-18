@@ -1,4 +1,4 @@
-/* 尖塔遗物转盘 — 主逻辑（无依赖，离线可用） */
+/* 尖塔遗赠 — 主逻辑（无依赖，离线可用） */
 (function () {
   'use strict';
 
@@ -50,11 +50,12 @@
       raw = null;
     }
     const s = raw && typeof raw === 'object' ? raw : {};
-    return {
-      soundOn: s.soundOn !== false,
-      collected: new Set(Array.isArray(s.collected) ? s.collected.filter((id) => BY_ID.has(id)) : []),
-      history: Array.isArray(s.history) ? s.history.filter((id) => BY_ID.has(id)).slice(0, 12) : []
-    };
+    const clean = { v: 2, soundOn: s.soundOn !== false };
+    // 旧版本曾把抽到的遗物与历史写入本地存储；现已改为纯可翻阅图鉴，顺手清掉这些旧统计字段
+    if (raw && ('collected' in s || 'history' in s)) {
+      try { window.localStorage.setItem(STORE_KEY, JSON.stringify(clean)); } catch (err) { /* ignore */ }
+    }
+    return clean;
   }
   const state = loadState();
   const ui = {
@@ -67,27 +68,19 @@
     dexReturnFocus: null,
     dexReturnTile: null,
     dexScroll: 0,
-    revealReturnFocus: null,
-    resetArmed: false,
-    resetTimer: 0
+    revealReturnFocus: null
   };
   const spinState = { active: false, rotation: 0, raf: 0, lastTick: 0, lastIndex: -1 };
 
   function saveState() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 1,
-        soundOn: state.soundOn,
-        collected: Array.from(state.collected),
-        history: state.history.slice(0, 12)
-      }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, soundOn: state.soundOn }));
     } catch (err) { /* 无痕模式 / 存储被禁用时静默降级 */ }
   }
 
   /* ---------- 元素 ---------- */
   const page = $('#page');
   const dexBtn = $('#dexBtn');
-  const dexCount = $('#dexCount');
   const soundBtn = $('#soundBtn');
   const wheelStage = $('#wheelStage');
   const wheelDisc = $('#wheelDisc');
@@ -102,8 +95,6 @@
   const bgStars = $('#bgStars');
   const tasteList = $('#tasteList');
   const legend = $('#legend');
-  const recentDesktop = $('#recentDesktop');
-  const recentMobile = $('#recentMobile');
 
   const reveal = $('#reveal');
   const revealScroll = $('#revealScroll');
@@ -128,11 +119,8 @@
   const dex = $('#dex');
   const dexSheet = $('.dex-sheet');
   const dexClose = $('#dexClose');
-  const dexSub = $('#dexSub');
   const dexFilters = $('#dexFilters');
-  const dexProgressBar = $('#dexProgressBar');
   const dexGrid = $('#dexGrid');
-  const resetBtn = $('#resetBtn');
   const toastEl = $('#toast');
 
   const sound = new window.RelicSound();
@@ -324,38 +312,6 @@
     openDex({ filter: btn.getAttribute('data-taste') || 'all' });
   }
 
-  /* ---------- 最近抽到 ---------- */
-  function renderRecent() {
-    const items = state.history.slice(0, 5).map((id) => BY_ID.get(id)).filter(Boolean);
-    const inner = items.length
-      ? '<span class="recent-label">最近抽到</span><div class="recent-list">' + items.map((r) =>
-        '<button type="button" class="recent-chip" data-id="' + r.id + '" style="' + catStyle(r.category) + '" title="再看看「' + esc(r.name) + '」" aria-label="再看看 ' + esc(r.name) + '">' +
-        '<img src="' + iconFor(r) + '" alt="" draggable="false"></button>').join('') + '</div>'
-      : '';
-    [recentDesktop, recentMobile].forEach((el) => {
-      el.classList.toggle('is-empty', !items.length);
-      el.innerHTML = inner;
-    });
-  }
-
-  function onRecentClick(e) {
-    const chip = e.target.closest('.recent-chip');
-    if (!chip) return;
-    const relic = BY_ID.get(chip.getAttribute('data-id'));
-    if (relic) openReveal(relic, { origin: 'recent' });
-  }
-
-  /* ---------- 收藏 UI ---------- */
-  function applyCollectionUI() {
-    const owned = state.collected.size;
-    dexCount.textContent = owned + '/' + N;
-    dexBtn.setAttribute('aria-label', '打开遗物图鉴，已抽到 ' + owned + ' / ' + N + ' 件');
-    dexSub.innerHTML = '已抽到 <b>' + owned + '</b> / ' + N + ' 件';
-    dexProgressBar.style.width = (owned / N * 100).toFixed(1) + '%';
-    renderRecent();
-    if (ui.dexOpen) renderDex();
-  }
-
   /* ---------- 声音 ---------- */
   function syncSoundUI() {
     soundBtn.innerHTML = state.soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
@@ -415,10 +371,8 @@
   }
   function dexCardHTML(r) {
     const cat = CATS[r.category];
-    const owned = state.collected.has(r.id);
-    return '<button type="button" class="dex-card ' + (owned ? 'is-owned' : 'is-locked') + '" data-id="' + r.id + '" style="' + catStyle(r.category) + '" aria-label="' +
-      (owned ? '已抽到' : '未抽到') + '：' + esc(r.name) + '，' + cat.name + '。点击查看效果并重播登场特效">' +
-      '<span class="dex-state">' + (owned ? '已抽到' : '未抽到') + '</span>' +
+    return '<button type="button" class="dex-card" data-id="' + r.id + '" style="' + catStyle(r.category) + '" aria-label="' +
+      esc(r.name) + '，' + cat.name + '。点击查看效果并重播登场特效">' +
       '<span class="dex-icon"><img src="' + iconFor(r) + '" alt="" loading="lazy" draggable="false"></span>' +
       '<span class="dex-name">' + esc(r.name) + '</span>' +
       '<span class="dex-cat">' + TASTE[r.category].icon + cat.name + '</span>' +
@@ -431,12 +385,6 @@
     const list = ui.dexFilter === 'all' ? RELICS : RELICS.filter((r) => r.category === ui.dexFilter);
     dexGrid.innerHTML = list.length ? list.map(dexCardHTML).join('') : '<div class="dex-empty">这个风味暂时没有遗物。</div>';
   }
-  function disarmReset() {
-    clearTimeout(ui.resetTimer);
-    ui.resetArmed = false;
-    resetBtn.classList.remove('is-confirm');
-    resetBtn.textContent = '重置图鉴';
-  }
   function openDex(opts) {
     opts = opts || {};
     if (ui.revealOpen) return;
@@ -445,21 +393,17 @@
     ui.dexFilter = opts.filter || ui.dexFilter || 'all';
     ui.dexReturnFocus = opts.returnFocus || document.activeElement;
     ui.dexOpen = true;
-    disarmReset();
     renderDex();
     dex.classList.add('is-open');
     dex.setAttribute('aria-hidden', 'false');
     syncInert();
-    requestAnimationFrame(() => {
-      dexGrid.scrollTop = 0;
-      dexClose.focus({ preventScroll: true });
-    });
+    dexGrid.scrollTop = 0;
+    dexClose.focus({ preventScroll: true });
   }
   function closeDex(opts) {
     opts = opts || {};
     if (!ui.dexOpen) return;
     ui.dexOpen = false;
-    disarmReset();
     dex.classList.remove('is-open');
     dex.setAttribute('aria-hidden', 'true');
     syncInert();
@@ -472,26 +416,6 @@
       }
     }
   }
-  function onResetClick() {
-    if (!ui.dexOpen) return;
-    if (!ui.resetArmed) {
-      ui.resetArmed = true;
-      resetBtn.textContent = '再点一次确认清空';
-      resetBtn.classList.add('is-confirm');
-      clearTimeout(ui.resetTimer);
-      ui.resetTimer = setTimeout(disarmReset, 3800);
-      return;
-    }
-    disarmReset();
-    state.collected.clear();
-    state.history = [];
-    saveState();
-    applyCollectionUI();
-    renderDex();
-    dexGrid.scrollTop = 0;
-    toast('图鉴已重置，31 件遗物重新等你去抽');
-  }
-
   /* ---------- 揭晓 ---------- */
   function playRevealFx(relic) {
     if (!relic) return;
@@ -523,7 +447,6 @@
       ui.dexScroll = dexGrid.scrollTop;
       ui.dexReturnTile = opts.returnTileId || (document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-id')) || null;
       ui.dexOpen = false;
-      disarmReset();
       dex.classList.remove('is-open');
       dex.setAttribute('aria-hidden', 'true');
     } else {
@@ -535,7 +458,6 @@
     ui.revealFromDex = cameFromDex;
     ui.currentReveal = relic;
     const cat = CATS[relic.category];
-    const owned = state.collected.has(relic.id);
 
     reveal.setAttribute('data-cat', relic.category);
     lootCat.innerHTML = TASTE[relic.category].icon + '<span>' + cat.name + '</span>';
@@ -549,21 +471,17 @@
 
     lootBadge.className = 'loot-badge';
     if (origin === 'spin') {
-      revealKicker.textContent = opts.isNew ? 'NEW RELIC FOUND' : 'RELIC ENCOUNTERED';
-      if (opts.isNew) {
-        lootBadge.textContent = '新收录';
-        lootBadge.classList.add('is-new');
-      } else {
-        lootBadge.textContent = '再次相遇';
-      }
+      revealKicker.textContent = 'RELIC FOUND';
+      lootBadge.textContent = '命运揭晓';
+      lootBadge.classList.add('is-flavor');
       lootPrimary.textContent = '收下遗物';
       lootSecondary.textContent = '再抽一次';
     } else {
       revealKicker.textContent = 'RELIC ARCHIVE';
-      lootBadge.textContent = owned ? '已收录' : '图鉴浏览';
+      lootBadge.textContent = '图鉴浏览';
       lootBadge.classList.add('is-archive');
-      lootPrimary.textContent = origin === 'dex' ? '返回图鉴' : '知道了';
-      lootSecondary.textContent = origin === 'dex' ? '去转一次' : '再抽一次';
+      lootPrimary.textContent = '返回图鉴';
+      lootSecondary.textContent = '去转一次';
     }
 
     lootCard.classList.remove('is-entering');
@@ -571,12 +489,12 @@
     reveal.classList.add('is-open');
     reveal.setAttribute('aria-hidden', 'false');
     syncInert();
+    try { lootCard.focus({ preventScroll: true }); } catch (err) { lootPrimary.focus({ preventScroll: true }); }
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         if (!ui.revealOpen) return;
         playRevealFx(relic);
-        try { lootCard.focus({ preventScroll: true }); } catch (err) { lootPrimary.focus({ preventScroll: true }); }
       });
     });
   }
@@ -599,7 +517,6 @@
       ui.dexOpen = false;
       dex.classList.remove('is-open');
       dex.setAttribute('aria-hidden', 'true');
-      disarmReset();
       syncInert();
       setTimeout(() => spin(), 260);
       return;
@@ -611,17 +528,15 @@
       dex.classList.add('is-open');
       dex.setAttribute('aria-hidden', 'false');
       syncInert();
-      requestAnimationFrame(() => {
-        dexGrid.scrollTop = ui.dexScroll || 0;
-        const tile = ui.dexReturnTile ? dexGrid.querySelector('.dex-card[data-id="' + ui.dexReturnTile + '"]') : null;
-        (tile || dexClose).focus({ preventScroll: true });
-      });
+      dexGrid.scrollTop = ui.dexScroll || 0;
+      const tile = ui.dexReturnTile ? dexGrid.querySelector('.dex-card[data-id="' + ui.dexReturnTile + '"]') : null;
+      (tile || dexClose).focus({ preventScroll: true });
       return;
     }
 
     syncInert();
     if (origin === 'spin' && action === 'primary' && relic) {
-      toast('已收入图鉴 · ' + relic.name);
+      toast('已收下 · ' + relic.name);
     }
     const f = ui.revealReturnFocus;
     if (f && document.contains(f) && !f.disabled && !f.inert) {
@@ -733,17 +648,12 @@
     setSpinning(false);
     spinState.rotation = ((spinState.rotation % 360) + 360) % 360;
     wheelDisc.style.transform = 'rotate(' + spinState.rotation.toFixed(3) + 'deg)';
-    const isNew = !state.collected.has(relic.id);
-    state.collected.add(relic.id);
-    state.history = [relic.id].concat(state.history.filter((id) => id !== relic.id)).slice(0, 12);
-    saveState();
-    applyCollectionUI();
     setTicker(relic.name, relic.category);
     sound.spinStop();
     const delay = REDUCED ? 120 : 360;
     setTimeout(() => {
       if (!spinState.active && !ui.revealOpen && !ui.dexOpen) {
-        openReveal(relic, { origin: 'spin', isNew: isNew });
+        openReveal(relic, { origin: 'spin' });
       }
     }, delay);
   }
@@ -762,8 +672,6 @@
 
     tasteList.addEventListener('click', onTasteClick);
     legend.addEventListener('click', onTasteClick);
-    recentDesktop.addEventListener('click', onRecentClick);
-    recentMobile.addEventListener('click', onRecentClick);
 
     dexFilters.addEventListener('click', (e) => {
       const chip = e.target.closest('.filter-chip');
@@ -780,7 +688,6 @@
       const relic = BY_ID.get(tile.getAttribute('data-id'));
       if (relic) openReveal(relic, { origin: 'dex', returnTileId: relic.id });
     });
-    resetBtn.addEventListener('click', onResetClick);
 
     dex.addEventListener('click', (e) => {
       if (e.target === dex) closeDex();
@@ -818,7 +725,6 @@
     buildFrame();
     buildWheel();
     renderDexFilters();
-    applyCollectionUI();
     syncSoundUI();
     syncInert();
     bindEvents();
@@ -837,8 +743,6 @@
           dexOpen: ui.dexOpen,
           current: ui.currentReveal ? ui.currentReveal.id : null,
           origin: ui.revealOrigin,
-          collected: Array.from(state.collected),
-          history: state.history.slice(),
           soundOn: state.soundOn,
           reduced: REDUCED
         };
@@ -848,18 +752,9 @@
       showRelic: function (idOrName, origin) {
         const r = BY_ID.get(idOrName) || BY_NAME.get(idOrName);
         if (!r) return;
-        const o = origin || 'recent';
-        if (o === 'spin') openReveal(r, { origin: 'spin', isNew: !state.collected.has(r.id) });
-        else openReveal(r, { origin: o });
+        openReveal(r, { origin: origin === 'spin' ? 'spin' : 'dex' });
       },
-      closeReveal: function (action) { closeReveal(action || 'close'); },
-      resetAll: function () {
-        state.collected.clear();
-        state.history = [];
-        saveState();
-        applyCollectionUI();
-        renderDex();
-      }
+      closeReveal: function (action) { closeReveal(action || 'close'); }
     };
 
     // PWA：HTTPS 或本机调试地址下注册 Service Worker，首次访问后即可离线打开

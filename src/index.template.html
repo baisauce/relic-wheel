@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>尖塔遗物转盘 · 今晚抽到什么？</title>
-  <meta name="description" content="杀戮尖塔2 粉丝向遗物大转盘：31 件精选遗物、4 种风味、4 套专属登场特效。转一转，看看今晚的命运端上哪一道。">
+  <title>尖塔遗赠 · 今晚抽到什么？</title>
+  <meta name="description" content="尖塔遗赠：杀戮尖塔2 粉丝向遗物大转盘，31 件精选遗物、4 种风味、4 套专属登场特效，以及可随时翻阅的遗物图鉴。转一转，看看今晚的命运端上哪一道。">
   <meta name="theme-color" content="#07110f">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://baisauce.github.io/relic-wheel/">
-  <meta property="og:title" content="尖塔遗物转盘 · 今晚抽到什么？">
+  <meta property="og:title" content="尖塔遗赠 · 今晚抽到什么？">
   <meta property="og:description" content="31 件精选遗物、4 种风味、4 套专属登场特效。转一转，收下今晚的开胃惊喜。">
   <meta property="og:image" content="https://baisauce.github.io/relic-wheel/assets/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="尖塔遗物转盘 · 今晚抽到什么？">
+  <meta name="twitter:title" content="尖塔遗赠 · 今晚抽到什么？">
   <meta name="twitter:description" content="31 件精选遗物、4 种风味、4 套专属登场特效。转一转，收下今晚的开胃惊喜。">
   <meta name="twitter:image" content="https://baisauce.github.io/relic-wheel/assets/og-cover.jpg">
   <link rel="canonical" href="https://baisauce.github.io/relic-wheel/">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="遗物转盘">
+  <meta name="apple-mobile-web-app-title" content="尖塔遗赠">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
@@ -46,7 +46,7 @@
 
   <div id="page">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="尖塔遗物转盘 首页">
+      <a class="brand" href="./" aria-label="尖塔遗赠 首页">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="24" cy="24" r="20.5" stroke="currentColor" stroke-width="1.6" opacity=".9"/>
@@ -57,19 +57,18 @@
           </svg>
         </span>
         <span class="brand-text">
-          <strong>尖塔遗物转盘</strong>
-          <small>RELIC ROULETTE</small>
+          <strong>尖塔遗赠</strong>
+          <small>SPIRE BEQUEST</small>
         </span>
       </a>
       <div class="top-actions">
         <button type="button" class="icon-btn" id="soundBtn" aria-label="关闭音效与震动" aria-pressed="false"></button>
-        <button type="button" class="dex-btn" id="dexBtn" aria-haspopup="dialog" aria-controls="dex">
+        <button type="button" class="dex-btn" id="dexBtn" aria-label="打开遗物图鉴" aria-haspopup="dialog" aria-controls="dex">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
             <rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/>
             <rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>
           </svg>
           <span class="dex-btn-label">图鉴</span>
-          <span class="dex-count" id="dexCount">0/31</span>
         </button>
       </div>
     </header>
@@ -79,11 +78,10 @@
         <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>SLAY THE SPIRE 2 · FAN WHEEL</p>
         <h1 class="hero-title" id="heroTitle">
           <span class="title-small">今晚的</span>
-          <span class="title-big">遗物转盘</span>
+          <span class="title-big">尖塔遗赠</span>
         </h1>
         <p class="hero-desc">31 件你亲手挑选的遗物，4 种奇妙风味。<br>转动命运，看看今晚的开胃惊喜。</p>
         <div class="taste-list" id="tasteList" aria-label="四种风味，点击查看对应图鉴"></div>
-        <div class="recent recent--desktop is-empty" id="recentDesktop" aria-label="最近抽到"></div>
       </section>
 
       <section class="play" aria-label="遗物转盘区">
@@ -146,7 +144,6 @@
         <p class="spin-hint">点击转盘中心或下方按钮 · 31 件等概率</p>
 
         <div class="legend" id="legend" aria-label="四种风味，点击查看对应图鉴"></div>
-        <div class="recent recent--mobile is-empty" id="recentMobile" aria-label="最近抽到"></div>
       </section>
     </main>
 
@@ -170,7 +167,7 @@
     <div class="fx-flash" id="fxFlash" aria-hidden="true"></div>
 
     <div class="reveal-top">
-      <span class="reveal-mark"><i aria-hidden="true"></i><span id="revealKicker">RELIC ACQUIRED</span></span>
+      <span class="reveal-mark"><i aria-hidden="true"></i><span id="revealKicker">RELIC FOUND</span></span>
       <button type="button" class="glass-btn" id="replayBtn" aria-label="重播登场特效与音效">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 12a8 8 0 1 0 2.35-5.65"/><path d="M4 4.5V9h4.5"/><path d="M12 8.5v4l2.4 1.6"/>
@@ -185,7 +182,7 @@
     <div class="reveal-scroll" id="revealScroll">
       <article class="loot" id="lootCard" tabindex="-1">
         <div class="loot-head">
-          <span class="loot-badge" id="lootBadge">新收录</span>
+          <span class="loot-badge" id="lootBadge">命运揭晓</span>
           <span class="loot-cat" id="lootCat"></span>
         </div>
 
@@ -224,18 +221,16 @@
         <div class="dex-title-wrap">
           <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>RELICS · 31</p>
           <h2 id="dexTitle">遗物图鉴</h2>
-          <p class="dex-sub" id="dexSub">已抽到 <b>0</b> / 31 件</p>
+          <p class="dex-sub">31 件遗物 · 4 种风味 · 点任意一件看效果</p>
         </div>
         <button type="button" class="glass-btn glass-btn--icon" id="dexClose" aria-label="关闭图鉴">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
       <div class="dex-filters" id="dexFilters" role="group" aria-label="按风味筛选"></div>
-      <div class="dex-progress" aria-hidden="true"><span id="dexProgressBar"></span></div>
       <div class="dex-grid" id="dexGrid"></div>
       <div class="dex-foot">
         <p>点任意遗物，查看效果并重播登场特效。</p>
-        <button type="button" class="text-btn" id="resetBtn">重置图鉴</button>
       </div>
     </div>
   </div>

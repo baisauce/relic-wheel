@@ -1,5 +1,5 @@
-/* 尖塔遗物转盘 — Service Worker：首次访问后即可离线使用 */
-const CACHE = 'relic-wheel-v1';
+/* 尖塔遗赠 — Service Worker：首次访问后即可离线使用 */
+const CACHE = 'relic-wheel-v2';
 const CORE = [
   './',
   './index.html',
